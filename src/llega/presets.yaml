@@ -1,0 +1,67 @@
+# Presets de radio para link_budget. Cada valor lleva su fuente.
+# Lo que no tiene fuente verificada queda marcado con TODO; no se inventa.
+#
+# Fuentes:
+#   [MT-REGION]  Meshtastic, región por país: Chile -> ANZ
+#                https://github.com/meshtastic/meshtastic/blob/master/docs/configuration/region-by-country.mdx
+#   [MT-FW]      Firmware Meshtastic (rama develop), src/mesh/RadioInterface.cpp:
+#                RDEF(ANZ, 915.0f, 928.0f, 100, 30, ...) -> 915-928 MHz, límite 30 dBm
+#   [MT-PRESETS] Meshtastic, tabla de presets (SF/BW/CR y link budget con 22 dBm TX y antenas de 0 dBi)
+#                https://github.com/meshtastic/meshtastic/blob/master/docs/about/overview/radio-settings.mdx
+#   [SP]         Meshtastic Site Planner, parameters.md (pérdida de cable 2 dB) y
+#                src/deviceProfiles.ts (Heltec V3: 21 dBm, antena de stock 2 dBi)
+#                https://github.com/meshtastic/meshtastic-site-planner
+#   [MC-FW]      MeshCore, examples/companion_radio/MyMesh.h (LORA_FREQ 915.0, BW 250, SF 10, CR 5, TX 20)
+#                https://github.com/meshcore-dev/MeshCore
+#   [MC-API]     MeshCore, presets regionales https://api.meshcore.nz/api/v1/config (sin preset para Chile)
+#   [TTN-FP]     TTN, plan de frecuencias AU_915_928_FSB_2, country-codes incluye "cl";
+#                uplinks 916.8-918.2 MHz
+#                https://github.com/TheThingsNetwork/lorawan-frequency-plans
+
+meshtastic_longfast:
+  name: Meshtastic LongFast (ANZ, Chile)
+  frequency_mhz: 915.0        # [MT-REGION][MT-FW] borde inferior de ANZ. TODO: el slot real depende del hash del canal (±13 MHz cambia ITM en <0.2 dB)
+  spreading_factor: 11        # [MT-PRESETS]
+  bandwidth_khz: 250          # [MT-PRESETS]
+  coding_rate: "4/5"          # [MT-PRESETS]
+  tx_power_dbm: 22            # [MT-PRESETS] potencia supuesta en la tabla; [MT-FW] el límite de ANZ es 30 dBm
+  antenna_gain_tx_dbi: 2      # [SP] antena de stock
+  antenna_gain_rx_dbi: 2      # [SP] antena de stock
+  cable_loss_db: 2            # [SP] supuesto por defecto del Site Planner
+  sensitivity_dbm: -131       # [MT-PRESETS] 22 dBm - 153 dB de link budget
+
+meshtastic_mediumfast:
+  name: Meshtastic MediumFast (ANZ, Chile)
+  frequency_mhz: 915.0        # [MT-REGION][MT-FW] ver TODO de LongFast
+  spreading_factor: 9         # [MT-PRESETS]
+  bandwidth_khz: 250          # [MT-PRESETS]
+  coding_rate: "4/5"          # [MT-PRESETS]
+  tx_power_dbm: 22            # [MT-PRESETS]
+  antenna_gain_tx_dbi: 2      # [SP]
+  antenna_gain_rx_dbi: 2      # [SP]
+  cable_loss_db: 2            # [SP]
+  sensitivity_dbm: -126       # [MT-PRESETS] 22 dBm - 148 dB de link budget
+
+meshcore_default:
+  name: MeshCore, default del firmware (915 MHz)
+  frequency_mhz: 915.0        # [MC-FW] TODO: [MC-API] no tiene preset para Chile; confirmar con la comunidad MeshChile
+  spreading_factor: 10        # [MC-FW]
+  bandwidth_khz: 250          # [MC-FW]
+  coding_rate: "4/5"          # [MC-FW] LORA_CR 5
+  tx_power_dbm: 20            # [MC-FW]
+  antenna_gain_tx_dbi: 2      # [SP] misma clase de antena de stock
+  antenna_gain_rx_dbi: 2      # [SP]
+  cable_loss_db: 2            # [SP]
+  sensitivity_dbm: -128.5     # [MT-PRESETS] misma modulación que MediumSlow (SF10/250): 22 dBm - 150.5 dB
+
+lorawan_au915_sf10:
+  name: LoRaWAN AU915 FSB2 (TTN Chile), SF10/125 kHz
+  frequency_mhz: 917.5        # [TTN-FP] centro del sub-band 2 (916.8-918.2 MHz)
+  spreading_factor: 10        # TODO: DR2 = SF10/125 kHz según LoRaWAN Regional Parameters (RP002); citar la tabla exacta
+  bandwidth_khz: 125          # TODO: idem
+  coding_rate: "4/5"          # TODO: sin fuente verificada (es el CR estándar de LoRaWAN)
+  tx_power_dbm: 20            # TODO: depende del nodo; sin fuente verificada
+  antenna_gain_tx_dbi: 2      # TODO: sin fuente verificada
+  antenna_gain_rx_dbi: 3      # TODO: antena de gateway, sin fuente verificada
+  cable_loss_db: 2            # [SP] mismo supuesto
+  sensitivity_dbm: -132       # TODO: valor típico del datasheet SX1276 (SF10/125 kHz); verificar contra el PDF de Semtech
