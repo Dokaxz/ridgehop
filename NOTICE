@@ -1,0 +1,25 @@
+llega - third-party data and software notices
+=============================================
+
+Terrain data
+------------
+Copernicus DEM GLO-30, read at runtime from the AWS Open Data bucket
+s3://copernicus-dem-30m (https://registry.opendata.aws/copernicus-dem/).
+Attribution required:
+  "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018
+   provided under COPERNICUS by the European Union and ESA; all rights reserved."
+No terrain data is redistributed with this package.
+
+Propagation model
+-----------------
+itmlogic (https://github.com/edwardoughton/itmlogic), MIT License,
+Copyright (c) 2019 Edward Oughton, Tom Russell, Joel Johnson, Caglar Yardim
+and Julius Kusuma. Python port of the Longley-Rice Irregular Terrain Model.
+
+The Irregular Terrain Model (ITM) was developed by the U.S. National
+Telecommunications and Information Administration, Institute for
+Telecommunication Sciences (NTIA/ITS). The NTIA reference implementation
+(https://github.com/NTIA/itm) is a work of the U.S. Government and is not
+subject to copyright protection in the United States; NTIA grants a worldwide
+royalty-free right to use and distribute it. It is used only by the test
+reference script (tests/reference/), not shipped in this package.
