@@ -30,3 +30,7 @@ build-backend = "uv_build"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["network: necesita descargar tiles de Copernicus (se cachean en ~/.cache/llega)"]
+
+[tool.uv]
+# Sin esto, `uvx --from .` reutiliza un build viejo aunque cambie el código.
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "src/**/*.yaml" }]
