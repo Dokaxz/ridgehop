@@ -83,11 +83,12 @@ def elevation(lats, lons) -> np.ndarray:
         if tile is None:
             continue
         data, transform = tile
-        cols, rows = ~transform * (lons[sel], lats[sel])
-        # Índices fraccionarios respecto de los centros de píxel.
+        # Índices fraccionarios respecto de los centros de píxel (transform sin rotación).
+        cols = (lons[sel] - transform.c) / transform.a
+        rows = (lats[sel] - transform.f) / transform.e
         # ponytail: en el borde del tile se recorta al último píxel (≤30 m); unir con el tile vecino si hace falta precisión ahí
-        x = np.clip(np.asarray(cols) - 0.5, 0, data.shape[1] - 1)
-        y = np.clip(np.asarray(rows) - 0.5, 0, data.shape[0] - 1)
+        x = np.clip(cols - 0.5, 0, data.shape[1] - 1)
+        y = np.clip(rows - 0.5, 0, data.shape[0] - 1)
         x0 = np.minimum(np.floor(x).astype(int), data.shape[1] - 2)
         y0 = np.minimum(np.floor(y).astype(int), data.shape[0] - 2)
         fx, fy = x - x0, y - y0
