@@ -24,7 +24,7 @@ should host the router?".
 Repo: https://github.com/Joaquincuevas/lorascope
 
 I'm looking for range-test data (positions, heights, SNR) to calibrate it, and for corrections to the region and
-preset values if I missed something. I've contributed to the firmware before, and I'm happy to upstream anything
+preset values if I missed something. I've contributed to Meshtastic before, and I'm happy to upstream anything
 useful (e.g. a Site Planner permalink export, issue #20).
 ```
 
