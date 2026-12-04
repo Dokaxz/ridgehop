@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Joaquincuevas/lorascope",
+  "title": "lorascope",
+  "description": "Will your LoRa/Meshtastic link reach? Real terrain + ITM: link checks, repeater sites, coverage.",
+  "repository": {
+    "url": "https://github.com/Joaquincuevas/lorascope",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "lorascope",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LORASCOPE_CACHE",
+          "description": "Directory for cached terrain tiles and coverage outputs (default ~/.cache/lorascope)",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

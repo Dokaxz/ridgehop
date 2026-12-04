@@ -10,7 +10,7 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.10",
+    "mcp>=2",
     "itmlogic>=1.2",
     "numpy>=1.26",
     "rasterio>=1.3",
@@ -21,7 +21,10 @@ dependencies = [
 lorascope = "lorascope.server:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.17.6",
+]
 
 [build-system]
 requires = ["uv_build>=0.11.29,<0.12.0"]
@@ -34,3 +37,10 @@ markers = ["network: necesita descargar tiles de Copernicus (se cachean en ~/.ca
 [tool.uv]
 # Sin esto, `uvx --from .` reutiliza un build viejo aunque cambie el código.
 cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "src/**/*.yaml" }]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]

@@ -1,0 +1,36 @@
+name: Bug report
+description: Something is broken, or a prediction is clearly wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: call
+    attributes:
+      label: Tool call and output
+      description: The tool, its arguments (points, preset, heights) and the response or error.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: field
+    attributes:
+      label: Field measurement (if the prediction is wrong)
+      description: Measured SNR/RSSI, hardware, antennas, heights. This is the most useful part of a prediction bug.
+  - type: input
+    id: version
+    attributes:
+      label: lorascope version / commit
+      placeholder: "0.1.0 or a commit hash"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "macOS 15, Python 3.12, Claude Desktop"

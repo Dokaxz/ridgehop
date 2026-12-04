@@ -1,9 +1,11 @@
-"""Prueba de humo: levanta `uvx --from <repo> lorascope` y llama las 2 tools por stdio.
+"""Smoke test: start `uvx --from <repo> lorascope` and call every tool over stdio.
 
-Uso:  uv run python scripts/smoke_stdio.py
-Sale con código 0 si todo responde como se espera.
+Usage:  uv run python scripts/smoke_stdio.py [--from SPEC]
+Exits 0 when every tool answers as expected. SPEC defaults to this checkout; pass e.g. `lorascope` to test the
+published package.
 """
 
+import argparse
 import asyncio
 import sys
 from pathlib import Path
@@ -14,35 +16,47 @@ from mcp.client.stdio import StdioServerParameters, stdio_client
 REPO = Path(__file__).resolve().parents[1]
 SAN_CRISTOBAL = {"lat": -33.4253, "lon": -70.6331}
 MANQUEHUE = {"lat": -33.35082, "lon": -70.58222}
+PROVIDENCIA = {"lat": -33.4261, "lon": -70.6106}
+LO_BARNECHEA = {"lat": -33.3497, "lon": -70.5178}
+ANZ = "meshtastic/ANZ/LONG_FAST"
 
 
-async def main() -> int:
-    server = StdioServerParameters(command="uvx", args=["--from", str(REPO), "lorascope"])
+async def call(session: ClientSession, tool: str, args: dict) -> dict:
+    res = await session.call_tool(tool, args)
+    assert not res.is_error, f"{tool}: {res.content}"
+    return res.structured_content
+
+
+async def main(spec: str) -> int:
+    server = StdioServerParameters(command="uvx", args=["--from", spec, "lorascope"])
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         names = sorted(t.name for t in (await session.list_tools()).tools)
-        assert names == ["elevation_profile", "link_budget"], names
+        assert names == ["coverage", "elevation_profile", "link_check", "suggest_repeater"], names
 
-        prof = await session.call_tool("elevation_profile", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "samples": 50})
-        assert not prof.is_error, prof.content
-        p = prof.structured_content
+        p = await call(session, "elevation_profile", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "samples": 50})
         assert len(p["elevations_m"]) == 50 and 9 < p["distance_km"] < 10, p
-        print(f"elevation_profile: {p['distance_km']:.2f} km, punto más alto {p['highest_point']['elevation_m']:.0f} m")
+        print(f"elevation_profile: {p['distance_km']:.2f} km, highest point {p['highest_point']['elevation_m']:.0f} m")
 
-        res = await session.call_tool(
-            "link_budget",
-            {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "meshtastic_longfast", "height_a_m": 10, "height_b_m": 2},
-        )
-        assert not res.is_error, res.content
-        r = res.structured_content
+        r = await call(session, "link_check", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": ANZ, "height_a_m": 10})
         assert r["verdict"] == "reachable", r
-        print(f"link_budget: {r['summary']}")
+        print(f"link_check: {r['summary']}")
 
-        bad = await session.call_tool("link_budget", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "no_existe"})
-        assert bad.is_error and "preset desconocido" in bad.content[0].text, bad.content
+        s = await call(session, "suggest_repeater", {"a": PROVIDENCIA, "b": LO_BARNECHEA, "preset": ANZ})
+        assert s["direct_link"]["verdict"] == "unreachable" and s["candidates"][0]["verdict"] == "reachable", s
+        print(f"suggest_repeater: {s['summary']}")
+
+        c = await call(session, "coverage", {"point": SAN_CRISTOBAL, "radius_km": 3, "preset": ANZ, "png": True})
+        assert c["stats"]["reachable"]["area_km2"] > 0 and Path(c["png"]["path"]).exists(), c
+        print(f"coverage: {c['summary']}")
+
+        bad = await session.call_tool("link_check", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "no_such"})
+        assert bad.is_error and "unknown preset" in bad.content[0].text, bad.content
     print("OK")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main()))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--from", dest="spec", default=str(REPO))
+    sys.exit(asyncio.run(main(ap.parse_args().spec)))

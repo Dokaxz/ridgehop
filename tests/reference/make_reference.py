@@ -42,16 +42,37 @@ def build() -> tuple[ctypes.CDLL, ctypes.CDLL]:
     if not ntia.exists():
         sh("git", "clone", "-q", "--depth", "1", "https://github.com/NTIA/itm.git", str(ntia))
     if not sp.exists():
-        sh("git", "clone", "-q", "--depth", "1", "-b", SITE_PLANNER_REF, "--recurse-submodules",
-           "--shallow-submodules", "https://github.com/meshtastic/meshtastic-site-planner.git", str(sp))
+        sh(
+            "git",
+            "clone",
+            "-q",
+            "--depth",
+            "1",
+            "-b",
+            SITE_PLANNER_REF,
+            "--recurse-submodules",
+            "--shallow-submodules",
+            "https://github.com/meshtastic/meshtastic-site-planner.git",
+            str(sp),
+        )
     ext = ".dylib" if sys.platform == "darwin" else ".so"
     lib_ntia, lib_splat = BUILD / f"libntia{ext}", BUILD / f"libsplat{ext}"
     if not lib_ntia.exists():
         # Los .cpp de NTIA incluyen "..\include\itm.h" (estilo Windows).
         for cpp in (ntia / "src").glob("*.cpp"):
             cpp.write_text(cpp.read_text().replace("..\\include\\", "../include/"))
-        sh("c++", "-O2", "-std=c++11", "-shared", "-fPIC", "-D__declspec(x)=", f"-I{ntia / 'include'}",
-           *map(str, (ntia / "src").glob("*.cpp")), "-o", str(lib_ntia))
+        sh(
+            "c++",
+            "-O2",
+            "-std=c++11",
+            "-shared",
+            "-fPIC",
+            "-D__declspec(x)=",
+            f"-I{ntia / 'include'}",
+            *map(str, (ntia / "src").glob("*.cpp")),
+            "-o",
+            str(lib_ntia),
+        )
     if not lib_splat.exists():
         wrap = BUILD / "splat_wrap.cpp"
         wrap.write_text(
@@ -62,8 +83,17 @@ def build() -> tuple[ctypes.CDLL, ctypes.CDLL]:
             "{ double l = 0; char m[100]; int e = 0;"
             " point_to_point_ITM(elev, h1, h2, eps, sgm, ns, f, clim, pol, conf, rel, l, m, e); *err = e; return l; }\n"
         )
-        sh("c++", "-O2", "-std=c++11", "-shared", "-fPIC", str(wrap), str(sp / "splat" / "itwom3.0.cpp"),
-           "-o", str(lib_splat))
+        sh(
+            "c++",
+            "-O2",
+            "-std=c++11",
+            "-shared",
+            "-fPIC",
+            str(wrap),
+            str(sp / "splat" / "itwom3.0.cpp"),
+            "-o",
+            str(lib_splat),
+        )
     return ctypes.CDLL(str(lib_ntia)), ctypes.CDLL(str(lib_splat))
 
 
@@ -79,31 +109,76 @@ def main() -> None:
         n = len(z) - 1
         pfl = (c * (n + 3))(*([n, prof["step_m"]] + z))
         err = ctypes.c_int()
-        splat_db = splat.splat_p2p(pfl, c(ha), c(hb), c(d["eps"]), c(d["sgm"]), c(d["n0"]), c(F_MHZ), d["climate"],
-                                   1, c(d["situation"]), c(d["time"]), ctypes.byref(err))
+        splat_db = splat.splat_p2p(
+            pfl,
+            c(ha),
+            c(hb),
+            c(d["eps"]),
+            c(d["sgm"]),
+            c(d["n0"]),
+            c(F_MHZ),
+            d["climate"],
+            1,
+            c(d["situation"]),
+            c(d["time"]),
+            ctypes.byref(err),
+        )
         loss, warn = c(), ctypes.c_long()
         # mdvar=12 igual que SPLAT!; tiempo/ubicación/situación en %.
-        rc = ntia.ITM_P2P_TLS(c(ha), c(hb), pfl, d["climate"], c(d["n0"]), c(F_MHZ), 1, c(d["eps"]), c(d["sgm"]),
-                              12, c(d["time"] * 100), c(50.0), c(d["situation"] * 100), ctypes.byref(loss),
-                              ctypes.byref(warn))
+        rc = ntia.ITM_P2P_TLS(
+            c(ha),
+            c(hb),
+            pfl,
+            d["climate"],
+            c(d["n0"]),
+            c(F_MHZ),
+            1,
+            c(d["eps"]),
+            c(d["sgm"]),
+            12,
+            c(d["time"] * 100),
+            c(50.0),
+            c(d["situation"] * 100),
+            ctypes.byref(loss),
+            ctypes.byref(warn),
+        )
         lorascope_db = itm.path_loss(z, prof["step_m"], ha, hb, F_MHZ)["loss_db"]
-        out.append({
-            "name": name, "a": a, "b": b, "height_a_m": ha, "height_b_m": hb, "frequency_mhz": F_MHZ,
-            "distance_km": prof["distance_m"] / 1000, "step_m": prof["step_m"], "elevation_m": [round(v, 2) for v in z],
-            "splat_loss_db": splat_db, "splat_err": err.value,
-            "ntia_loss_db": loss.value if rc in (0, 1) else None, "ntia_rc": rc,
-        })
-        print(f"| {name} | {prof['distance_m'] / 1000:.1f} | {lorascope_db:.1f} | {splat_db:.1f} | "
-              f"{loss.value:.1f} | {lorascope_db - splat_db:+.2f} | {lorascope_db - loss.value:+.2f} |")
-    (HERE / "reference.json").write_text(json.dumps({
-        "generated_with": {
-            "splat": f"meshtastic/meshtastic-site-planner@{SITE_PLANNER_REF} splat/itwom3.0.cpp point_to_point_ITM",
-            "ntia": "NTIA/itm ITM_P2P_TLS, mdvar=12",
-            "terrain": "Copernicus DEM GLO-30 vía lorascope.terrain",
-            "params": {**d, "frequency_mhz": F_MHZ, "polarization": "vertical"},
-        },
-        "links": out,
-    }, indent=1))
+        out.append(
+            {
+                "name": name,
+                "a": a,
+                "b": b,
+                "height_a_m": ha,
+                "height_b_m": hb,
+                "frequency_mhz": F_MHZ,
+                "distance_km": prof["distance_m"] / 1000,
+                "step_m": prof["step_m"],
+                "elevation_m": [round(v, 2) for v in z],
+                "splat_loss_db": splat_db,
+                "splat_err": err.value,
+                "ntia_loss_db": loss.value if rc in (0, 1) else None,
+                "ntia_rc": rc,
+            }
+        )
+        print(
+            f"| {name} | {prof['distance_m'] / 1000:.1f} | {lorascope_db:.1f} | {splat_db:.1f} | "
+            f"{loss.value:.1f} | {lorascope_db - splat_db:+.2f} | {lorascope_db - loss.value:+.2f} |"
+        )
+    (HERE / "reference.json").write_text(
+        json.dumps(
+            {
+                "generated_with": {
+                    "splat": f"meshtastic/meshtastic-site-planner@{SITE_PLANNER_REF} "
+                    "splat/itwom3.0.cpp point_to_point_ITM",
+                    "ntia": "NTIA/itm ITM_P2P_TLS, mdvar=12",
+                    "terrain": "Copernicus DEM GLO-30 vía lorascope.terrain",
+                    "params": {**d, "frequency_mhz": F_MHZ, "polarization": "vertical"},
+                },
+                "links": out,
+            },
+            indent=1,
+        )
+    )
 
 
 if __name__ == "__main__":
