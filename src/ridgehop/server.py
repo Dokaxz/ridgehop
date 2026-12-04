@@ -115,9 +115,19 @@ def suggest_repeater(
     height_b_m: Height = 2.0,
     repeater_height_m: Height = 5.0,
     max_results: Annotated[int, Field(ge=1, le=20)] = 5,
+    max_repeaters: Annotated[
+        int,
+        Field(
+            ge=1,
+            le=4,
+            description="1 = single repeater. 2-4 also plans a relay chain (fewest repeaters that close the link); "
+            "slower, use it for long links such as across a mountain range",
+        ),
+    ] = 1,
 ) -> dict[str, Any]:
     """When A can't reach B: search high points around the path and return the best repeater sites, ranked by the
-    weaker of the two hops (A->repeater, repeater->B), each with its margin and verdict."""
+    weaker of the two hops (A->repeater, repeater->B), each with its margin and verdict. With max_repeaters > 1 it
+    also returns `chain`: the relay chain with the fewest repeaters that closes the link, hop by hop."""
     return _tool_errors(
         repeater.suggest_repeater,
         (a.lat, a.lon),
@@ -128,6 +138,7 @@ def suggest_repeater(
         height_b_m=height_b_m,
         repeater_height_m=repeater_height_m,
         max_results=max_results,
+        max_repeaters=max_repeaters,
     )
 
 

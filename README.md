@@ -35,7 +35,7 @@ Needs [uv](https://docs.astral.sh/uv/). Once ridgehop is on PyPI, `uvx ridgehop`
 | Tool | What it answers |
 |---|---|
 | `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, height_a_m, height_b_m)` | Does A reach B? Verdict (`reachable` ≥ 10 dB margin, `marginal` 0–10 dB, `unreachable`), margin, ITM path loss, received power, first Fresnel zone clearance and every obstruction (distance, height above the line). The preset gives defaults; explicit parameters override them. |
-| `suggest_repeater(a, b, preset, search_radius_km?)` | Searches high points around the path and ranks repeater sites by the weaker of the two hops (A→R, R→B). |
+| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Searches high points around the path and ranks repeater sites by the weaker of the two hops (A→R, R→B). With `max_repeaters` 2–4 it also plans a relay chain: the fewest repeaters that close the link, hop by hop. |
 | `coverage(point, radius_km, preset, height_m)` | Radial ITM sweep: area per margin band, farthest reachable point, a GeoJSON file (one MultiPolygon per band) and an optional transparent PNG overlay. 10 km in ~1 s. |
 | `elevation_profile(a, b, samples)` | Terrain profile between two points. |
 
