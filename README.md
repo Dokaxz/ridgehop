@@ -6,6 +6,11 @@
 [![PyPI](https://img.shields.io/pypi/v/ridgehop)](https://pypi.org/project/ridgehop/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
+[![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
+[![All Contributors](https://img.shields.io/badge/all_contributors-1-orange.svg?style=flat-square)](#contributors-)
+<!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 **Will your LoRa link reach? If not, where to hop.**
 
@@ -19,6 +24,20 @@ It runs locally: no backend, no API keys.
 ![ridgehop answering a link question in Claude Code](docs/demo/demo.gif)
 
 <sub>A real Claude Code session using ridgehop, replayed from its log ([`docs/demo/`](docs/demo/)).</sub>
+
+## Contributing
+
+ridgehop is young and built in the open. **Code, docs, translations, presets and real-world link reports all count**,
+and every contributor goes in the [table below](#contributors).
+
+- 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): each one lists the
+  files to touch, acceptance criteria and a hint.
+- ⚡ Zero setup: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
+  (or a local devcontainer), then `uv run pytest -m "not network"`.
+- 📡 No code? [Report a real link](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (positions, heights,
+  did it work?); it is the most valuable data for calibration.
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (zero to first PR in ~15 min) ·
+  [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 
 ## Quickstart
 
@@ -158,6 +177,33 @@ uv run python scripts/smoke_stdio.py
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues:
 [link](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
+
+## Contributors
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Joaquincuevas"><img src="https://avatars.githubusercontent.com/u/104908303?v=4&size=80" width="80px" height="80px" alt="Joaquín Cuevas"/><br /><sub><b>Joaquín Cuevas</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Joaquincuevas" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Joaquincuevas" title="Documentation">📖</a> <a href="#research-Joaquincuevas" title="Research">🔬</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Joaquincuevas" title="Tests">⚠️</a> <a href="#maintenance-Joaquincuevas" title="Maintenance">🚧</a> <a href="#data-Joaquincuevas" title="Data">🔣</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+
+<!-- ALL-CONTRIBUTORS-LIST:END -->
+
+Want to be here? Start with a [good first issue](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
+
+## Sibling projects
+
+- [**clarent**](https://github.com/Joaquincuevas/clarent): classic decision, optimization and engineering methods
+  (TRIZ, Kepner-Tregoe, ACH, SPC…) as tools that compute, for developers and AI agents.
+- [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): ESP32 + DHT22 telemetry over MQTT into
+  InfluxDB and Grafana, with the server stack in one `docker compose` command.
 
 ## Attribution and licenses
 

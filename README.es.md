@@ -4,6 +4,11 @@
 [![PyPI](https://img.shields.io/pypi/v/ridgehop)](https://pypi.org/project/ridgehop/)
 [![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
+[![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
+[![All Contributors](https://img.shields.io/badge/all_contributors-1-orange.svg?style=flat-square)](#contributors-)
+<!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 **Will your LoRa link reach? If not, where to hop.**
 
@@ -16,6 +21,19 @@ presets de Meshtastic. Corre en tu computador: no hay backend ni API keys.
 ![ridgehop respondiendo una pregunta de enlace en Claude Code](docs/demo/demo.gif)
 
 <sub>Una sesión real de Claude Code usando ridgehop, reproducida desde su log ([`docs/demo/`](docs/demo/)).</sub>
+
+## Contribuir
+
+ridgehop es nuevo y se construye en abierto. **Cuentan el código, la documentación, las traducciones, los presets y los
+reportes de enlaces reales**, y cada persona que aporta aparece en la [tabla de contribuidores](#contribuidores).
+
+- 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uno dice qué
+  archivos tocar, el criterio de aceptación y una pista.
+- ⚡ Sin instalar nada: [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
+- 📡 ¿No programas? [Reporta un enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data): es el dato
+  más valioso para calibrar. Los nodos de MeshChile sirven.
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés) ·
+  [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 
 ## Inicio rápido
 
@@ -83,6 +101,31 @@ Verificado con los tres récords tierra-tierra de la página oficial
 - El umbral de 10 dB para `reachable` es una regla práctica, no una calibración ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
 
 Es una predicción: confírmala con una prueba de alcance.
+
+## Contribuidores
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Joaquincuevas"><img src="https://avatars.githubusercontent.com/u/104908303?v=4&size=80" width="80px" height="80px" alt="Joaquín Cuevas"/><br /><sub><b>Joaquín Cuevas</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Joaquincuevas" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Joaquincuevas" title="Documentation">📖</a> <a href="#research-Joaquincuevas" title="Research">🔬</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Joaquincuevas" title="Tests">⚠️</a> <a href="#maintenance-Joaquincuevas" title="Maintenance">🚧</a> <a href="#data-Joaquincuevas" title="Data">🔣</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+
+<!-- ALL-CONTRIBUTORS-LIST:END -->
+
+## Proyectos hermanos
+
+- [**clarent**](https://github.com/Joaquincuevas/clarent): métodos clásicos de decisión, optimización e ingeniería
+  (TRIZ, Kepner-Tregoe, ACH, SPC…) como herramientas que calculan, para desarrolladores y agentes de IA.
+- [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): ESP32 + DHT22 por MQTT hacia InfluxDB y Grafana,
+  con el servidor en un solo `docker compose`.
 
 ## Atribución y licencias
 
