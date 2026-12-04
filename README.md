@@ -63,6 +63,13 @@ Example, what the agent gets back from `link_check` (abridged):
 }
 ```
 
+## Try it on Glama
+
+[![lorascope MCP server](https://glama.ai/mcp/servers/Joaquincuevas/lorascope/badges/card.svg)](https://glama.ai/mcp/servers/Joaquincuevas/lorascope)
+
+The [Glama listing](https://glama.ai/mcp/servers/Joaquincuevas/lorascope) lets you browse the tools, check the quality
+score and call them from the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
+
 ## Setup
 
 **Claude Code**
