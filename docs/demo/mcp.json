@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "lorascope": {
+      "command": "uvx",
+      "args": ["--from", ".", "lorascope"]
+    }
+  }
+}
