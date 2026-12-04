@@ -70,6 +70,15 @@ ridgehop se llamaba **lorascope** antes de su primer release. Se renombró para 
 
 ## Precisión y limitaciones
 
+Verificado con los tres récords tierra-tierra de la página oficial
+[Range Tests](https://meshtastic.org/docs/overview/range-tests/) de Meshtastic ([detalle](docs/accuracy.md)):
+
+| Récord | ridgehop vs SPLAT! (Site Planner) | Predicción de ridgehop | Realidad |
+|---|---|---|---|
+| 331 km, Apeninos → Snežnik | −0.05 dB | marginal, +5.7 dB | funcionó |
+| 254 km, Hailstone Butte → West Butte | +0.21 dB | marginal, +4.4 dB | funcionó |
+| 166 km, Karioi → Taranaki | +0.15 dB | reachable, +27.5 dB | funcionó |
+
 - El motor ITM coincide con el de SPLAT! (el del Site Planner) y con la implementación de referencia de NTIA, con diferencias de hasta 0.01 dB en perfiles reales de Santiago ([método](tests/README.md)).
 - Eso valida el modelo, no el terreno. GLO-30 es un modelo de superficie de 30 m y no modela edificios individuales, follaje ni interferencia.
 - El umbral de 10 dB para `reachable` es una regla práctica, no una calibración ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).

@@ -125,6 +125,15 @@ conversation ("is this link viable? where's the best hill?"), instead of guessin
 
 ## Accuracy and limitations
 
+Checked on the three ground-to-ground records in Meshtastic's official
+[Range Tests](https://meshtastic.org/docs/overview/range-tests/) page ([details](docs/accuracy.md)):
+
+| Record | ridgehop vs SPLAT! (Site Planner) | ridgehop prediction | Reality |
+|---|---|---|---|
+| 331 km, Apennines → Snežnik | −0.05 dB | marginal, +5.7 dB | worked |
+| 254 km, Hailstone Butte → West Butte | +0.21 dB | marginal, +4.4 dB | worked |
+| 166 km, Karioi → Taranaki | +0.15 dB | reachable, +27.5 dB | worked |
+
 - ridgehop's ITM engine (pure-Python [itmlogic](https://github.com/edwardoughton/itmlogic)) matches SPLAT!'s
   `point_to_point_ITM` (the engine behind the Meshtastic Site Planner) and the NTIA reference implementation within
   0.01 dB on real Santiago profiles, and within 0.42 dB on 60 synthetic profiles. Method:

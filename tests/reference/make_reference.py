@@ -32,6 +32,50 @@ LINKS = [
 ]
 
 
+# Documented long-range Meshtastic records (docs/about/overview/range-test.mdx in meshtastic/meshtastic, record
+# map images in static/img/records/). Sites located as explained in docs/accuracy.md.
+FIELD_LINKS = [
+    {
+        "name": "record_331km_xarc_sneznik",
+        "source": "Meshtastic ground record, MartinR7 & alleg (images MartinR7-map/-path.webp)",
+        "a": (44.1278, 10.7953),  # "XARC", Apennine ridge by Lago di Pratignano / Croce Arcana
+        "b": (45.5883, 14.4475),  # Snežnik summit, Slovenia
+        "documented_km": 331,
+        "freq_mhz": 868.0,
+        "sf": 12,
+        "bw_khz": 62.5,  # "Very Long Slow": 868 MHz, BW 62.5, SF12, CR 4/8
+        "gain_a_dbi": None,  # 55 cm collinear, gain not documented -> default 2 dBi
+        "gain_b_dbi": None,  # RAKARJ17, gain not documented -> default 2 dBi
+    },
+    {
+        "name": "record_254km_hailstone_westbutte",
+        "source": "Meshtastic ground record, kboxlabs (image kboxlabs_map.webp)",
+        "a": (50.1986, -114.4575),  # Hailstone Butte, Alberta
+        "b": (48.9316, -111.5325),  # West Butte, Sweet Grass Hills, Montana
+        "documented_km": 254,
+        "freq_mhz": 915.0,
+        "sf": 11,
+        "bw_khz": 250,  # LongFast
+        "gain_a_dbi": 5.8,  # "902-928 MHz 5.8 dBi Slinkdsco Outdoor"
+        "gain_b_dbi": 2.0,  # "Standard LoRa 915 MHz 60mm 2dBi"
+    },
+    {
+        "name": "record_166km_karioi_taranaki",
+        "source": "Meshtastic ground record, PuzzledPancake (image topographical_map.webp)",
+        "a": (-37.87356, 174.788),  # reconstructed: bearing 201 deg, 166 km, ~375 m start elevation
+        "b": (-39.269758, 174.095919),  # printed on the heywhatsthat screenshot (944 m)
+        "documented_km": 166,
+        "freq_mhz": 868.0,
+        "sf": 12,
+        "bw_khz": 125,
+        "gain_a_dbi": 5.0,  # "868 MHz 5dBi Antenna"
+        "gain_b_dbi": 6.0,  # "868 MHz Vertical 6dBi"
+    },
+]
+FIELD_HEIGHT_M = 2.0  # antenna heights are not documented; handheld/tripod assumption
+FIELD_TX_DBM = 22.0  # RAK4631 / SX1262 maximum, below the EU_868, US and NZ_865 limits
+
+
 def sh(*cmd, cwd=None):
     subprocess.run(cmd, cwd=cwd, check=True)
 
@@ -181,5 +225,44 @@ def main() -> None:
     )
 
 
+def field(splat) -> None:
+    """tests/reference/field_links.json: documented record links, ridgehop vs SPLAT! on the same profile."""
+    from ridgehop import link, radio
+
+    d, c = itm.DEFAULTS, ctypes.c_double
+    out = []
+    for f in FIELD_LINKS:
+        prof = terrain.profile(f["a"], f["b"])
+        z = [float(v) for v in prof["elevation_m"]]
+        n = len(z) - 1
+        pfl = (c * (n + 3))(*([n, prof["step_m"]] + z))
+        err = ctypes.c_int()
+        h = FIELD_HEIGHT_M
+        splat_db = splat.splat_p2p(
+            pfl, c(h), c(h), c(d["eps"]), c(d["sgm"]), c(d["n0"]), c(f["freq_mhz"]), d["climate"], 1,
+            c(d["situation"]), c(d["time"]), ctypes.byref(err),
+        )  # fmt: skip
+        r = radio.resolve(
+            freq_mhz=f["freq_mhz"], tx_power_dbm=FIELD_TX_DBM, antenna_gain_a_dbi=f["gain_a_dbi"],
+            antenna_gain_b_dbi=f["gain_b_dbi"], sensitivity_dbm_override=radio.sensitivity_dbm(f["sf"], f["bw_khz"]),
+        )  # fmt: skip
+        e = link.evaluate(prof, r, h, h)
+        out.append({
+            **f, "height_m": h, "tx_power_dbm": FIELD_TX_DBM, "radio": {k: v for k, v in r.items() if k != "warnings"},
+            "distance_km": prof["distance_m"] / 1000, "step_m": prof["step_m"], "elevation_m": [round(v, 2) for v in z],
+            "splat_loss_db": splat_db, "splat_margin_db": link.margin_db(splat_db, r),
+        })  # fmt: skip
+        print(
+            f"| {f['name']} | {f['documented_km']} | {prof['distance_m'] / 1000:.1f} | {e['loss']['loss_db']:.1f} | "
+            f"{splat_db:.1f} | {e['loss']['loss_db'] - splat_db:+.2f} | {e['margin_db']:+.1f} | {e['verdict']} |"
+        )
+    (HERE / "field_links.json").write_text(json.dumps({"links": out}, indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["field"]:
+        _, lib = build()
+        lib.splat_p2p.restype = ctypes.c_double
+        field(lib)
+    else:
+        main()
