@@ -9,7 +9,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
-from lorascope import link, radio, terrain
+from lorascope import link, radio, repeater, terrain
 
 mcp = MCPServer(
     "lorascope",
@@ -85,6 +85,28 @@ def link_check(
         link.link_check, (a.lat, a.lon), (b.lat, b.lon), preset, freq_mhz=freq_mhz, tx_power_dbm=tx_power_dbm,
         antenna_gain_a_dbi=antenna_gain_a_dbi, antenna_gain_b_dbi=antenna_gain_b_dbi, height_a_m=height_a_m,
         height_b_m=height_b_m,
+    )
+
+
+@mcp.tool()
+def suggest_repeater(
+    a: Point,
+    b: Point,
+    preset: Preset = None,
+    search_radius_km: Annotated[
+        float | None, Field(ge=0.5, le=50, description="How far from the A-B path to search (km); default ~half the "
+                                                       "link length, 2-20 km")
+    ] = None,
+    height_a_m: Height = 2.0,
+    height_b_m: Height = 2.0,
+    repeater_height_m: Height = 5.0,
+    max_results: Annotated[int, Field(ge=1, le=20)] = 5,
+) -> dict[str, Any]:
+    """When A can't reach B: search high points around the path and return the best repeater sites, ranked by the
+    weaker of the two hops (A->repeater, repeater->B), each with its margin and verdict."""
+    return _tool_errors(
+        repeater.suggest_repeater, (a.lat, a.lon), (b.lat, b.lon), preset, search_radius_km=search_radius_km,
+        height_a_m=height_a_m, height_b_m=height_b_m, repeater_height_m=repeater_height_m, max_results=max_results,
     )
 
 
