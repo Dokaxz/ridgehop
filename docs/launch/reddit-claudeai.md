@@ -27,5 +27,5 @@ Things I learned building it for agents:
   and the three documented Meshtastic range records all come out viable.
 
 Install: `claude mcp add ridgehop -- uvx ridgehop` (MIT, local, no keys).
-Repo, with 18 scoped good first issues if you want to contribute: https://github.com/Joaquincuevas/ridgehop
+Repo, with 25+ scoped good first issues if you want to contribute: https://github.com/Joaquincuevas/ridgehop
 ```

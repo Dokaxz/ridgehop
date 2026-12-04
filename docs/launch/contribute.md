@@ -6,7 +6,7 @@ accepts project posts that ask for contributors.
 **Title**
 
 ```
-ridgehop: help an MCP server answer "will my LoRa radio reach?": 18 scoped good first issues, no RF background needed
+ridgehop: help an MCP server answer "will my LoRa radio reach?": 25+ scoped good first issues, no RF background needed
 ```
 
 **Body**
@@ -22,7 +22,7 @@ acceptance criteria and a hint, and there's a Codespace so you can start in a mi
 - Python, small: `--version` flag (#32), a `list_presets` tool (#31), country aliases like `meshtastic/CL/…` (#34),
   a warning when terrain sits next to an antenna (#28)
 - Outputs: KML export (#19), "open in Meshtastic Site Planner" links (#20)
-- Data/presets: MeshCore regional presets (#21), LoRaWAN EU868/US915/AS923 (#22)
+- Data/presets: MeshCore regional presets (#21), LoRaWAN EU868, US915 and AS923 (#49, #50, #51)
 - Docs: tool reference (#35), RF glossary for newcomers (#36), examples from your region (#42)
 - Translations: Portuguese (#37), German (#38)
 - No code at all: report a real link you've tested (#39); field data is what calibration needs most

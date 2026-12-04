@@ -15,7 +15,7 @@ proposal, otherwise email or Discord). Never comment on unrelated threads.
 | 7 | cyanheads (elevation-mcp-server) | Terrain MCP with line-of-sight checks | Cross-link: elevation-mcp for generic terrain, ridgehop for radio links |
 | 8 | oliveres (chirpstack-mcp-server) | LoRaWAN network-side MCP | ridgehop for gateway planning, chirpstack-mcp for operations; cross-link and share LoRaWAN presets |
 | 9 | Colorado-Mesh (mesh-client) | Desktop client for Meshtastic/MeshCore/Reticulum | Optional "will it reach?" check through ridgehop's CLI (#43) |
-| 10 | The Things Network community (forum, Santiago community) | LoRaWAN gateway placement | Gateway-placement examples with `coverage` and LoRaWAN presets (#22) |
+| 10 | The Things Network community (forum, Santiago community) | LoRaWAN gateway placement | Gateway-placement examples with `coverage` and LoRaWAN presets (#49–#51) |
 
 ## Drafts
 

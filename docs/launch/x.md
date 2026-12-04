@@ -23,7 +23,7 @@ three come out viable, as in reality.
 ```
 
 ```
-4/ MIT, local, no API keys. 18 good first issues (no RF needed) if you want to help:
+4/ MIT, local, no API keys. 25+ good first issues (no RF needed) if you want to help:
 https://github.com/Joaquincuevas/ridgehop
 #Meshtastic #LoRa #MCP #opensource
 ```
