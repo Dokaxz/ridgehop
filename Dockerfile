@@ -7,5 +7,5 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md LICENSE NOTICE ./
 COPY src ./src
 RUN uv pip install --system --no-cache .
-ENV LORASCOPE_CACHE=/tmp/lorascope
-ENTRYPOINT ["lorascope"]
+ENV RIDGEHOP_CACHE=/tmp/ridgehop
+ENTRYPOINT ["ridgehop"]

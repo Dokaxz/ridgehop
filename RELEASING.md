@@ -11,16 +11,16 @@ Releases go to PyPI through **Trusted Publishing** (OIDC), so the repo holds no 
 
    | Field | Value |
    |---|---|
-   | PyPI project name | `lorascope` |
+   | PyPI project name | `ridgehop` |
    | Owner | `Joaquincuevas` |
-   | Repository name | `lorascope` |
+   | Repository name | `ridgehop` |
    | Workflow name | `release.yml` |
    | Environment name | `pypi` |
 
 3. The GitHub environment `pypi` already exists in the repo (Settings → Environments). Optionally add yourself as a
    required reviewer there, so every publish waits for a click.
 
-The pending publisher turns into a normal one the first time the workflow uploads `lorascope`.
+The pending publisher turns into a normal one the first time the workflow uploads `ridgehop`.
 
 ## Every release
 
@@ -38,7 +38,7 @@ The workflow refuses to publish if the tag doesn't match the version in `pyproje
 Then check:
 
 ```bash
-uv run python scripts/smoke_stdio.py --from lorascope   # runs the published package with uvx
+uv run python scripts/smoke_stdio.py --from ridgehop   # runs the published package with uvx
 ```
 
 ## MCP registry

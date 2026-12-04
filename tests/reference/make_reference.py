@@ -1,6 +1,6 @@
 """Genera tests/reference/reference.json: pérdidas ITM de referencia para enlaces reales de Santiago.
 
-Para cada enlace se arma el perfil con lorascope.terrain (Copernicus GLO-30) y se le pasa
+Para cada enlace se arma el perfil con ridgehop.terrain (Copernicus GLO-30) y se le pasa
 el mismo perfil a:
   - SPLAT! point_to_point_ITM (splat/itwom3.0.cpp), el motor del Site Planner de Meshtastic, y
   - NTIA ITM ITM_P2P_TLS (https://github.com/NTIA/itm), la implementación de referencia.
@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from lorascope import itm, terrain
+from ridgehop import itm, terrain
 
 HERE = Path(__file__).parent
 BUILD = HERE / "build"
@@ -142,7 +142,7 @@ def main() -> None:
             ctypes.byref(loss),
             ctypes.byref(warn),
         )
-        lorascope_db = itm.path_loss(z, prof["step_m"], ha, hb, F_MHZ)["loss_db"]
+        ridgehop_db = itm.path_loss(z, prof["step_m"], ha, hb, F_MHZ)["loss_db"]
         out.append(
             {
                 "name": name,
@@ -161,8 +161,8 @@ def main() -> None:
             }
         )
         print(
-            f"| {name} | {prof['distance_m'] / 1000:.1f} | {lorascope_db:.1f} | {splat_db:.1f} | "
-            f"{loss.value:.1f} | {lorascope_db - splat_db:+.2f} | {lorascope_db - loss.value:+.2f} |"
+            f"| {name} | {prof['distance_m'] / 1000:.1f} | {ridgehop_db:.1f} | {splat_db:.1f} | "
+            f"{loss.value:.1f} | {ridgehop_db - splat_db:+.2f} | {ridgehop_db - loss.value:+.2f} |"
         )
     (HERE / "reference.json").write_text(
         json.dumps(
@@ -171,7 +171,7 @@ def main() -> None:
                     "splat": f"meshtastic/meshtastic-site-planner@{SITE_PLANNER_REF} "
                     "splat/itwom3.0.cpp point_to_point_ITM",
                     "ntia": "NTIA/itm ITM_P2P_TLS, mdvar=12",
-                    "terrain": "Copernicus DEM GLO-30 vía lorascope.terrain",
+                    "terrain": "Copernicus DEM GLO-30 vía ridgehop.terrain",
                     "params": {**d, "frequency_mhz": F_MHZ, "polarization": "vertical"},
                 },
                 "links": out,

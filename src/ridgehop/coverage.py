@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lorascope import itm, link, radio, terrain
+from ridgehop import itm, link, radio, terrain
 
 # (name, min margin dB, max margin dB, RGBA for the PNG)
 BANDS = [

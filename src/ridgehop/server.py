@@ -1,4 +1,4 @@
-"""lorascope MCP server (stdio)."""
+"""ridgehop MCP server (stdio)."""
 
 import logging
 import sys
@@ -9,11 +9,11 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
-from lorascope import coverage as cov
-from lorascope import link, radio, repeater, terrain
+from ridgehop import coverage as cov
+from ridgehop import link, radio, repeater, terrain
 
 mcp = MCPServer(
-    "lorascope",
+    "ridgehop",
     instructions=(
         "LoRa / Meshtastic link planning over real terrain (Copernicus GLO-30) with the ITM / Longley-Rice model. "
         "Use link_check to know whether a radio reaches from A to B, suggest_repeater when it doesn't, and coverage "
@@ -167,7 +167,7 @@ def coverage(
 
 
 def main() -> None:
-    logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="lorascope: %(message)s")
+    logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
     mcp.run("stdio")
 
 

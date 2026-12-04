@@ -14,12 +14,12 @@ I made an open-source tool so Claude (or any AI agent) can tell you if your Mesh
 
 ```markdown
 Every time I asked an AI "will my node reach that hill?" it answered with something like "LoRa reaches 10 km".
-That's not an answer; it depends on terrain. So I built **lorascope**, an MCP server (the plug-in system Claude,
+That's not an answer; it depends on terrain. So I built **ridgehop**, an MCP server (the plug-in system Claude,
 Cursor and others use) that gives the agent actual radio physics:
 
 - **Terrain:** Copernicus GLO-30 (30 m, global), downloaded and cached locally.
 - **Model:** ITM / Longley-Rice, the same model the Meshtastic Site Planner runs (through SPLAT!).
-  I compiled SPLAT!'s ITM and NTIA's reference implementation and lorascope matches both within 0.01 dB on real
+  I compiled SPLAT!'s ITM and NTIA's reference implementation and ridgehop matches both within 0.01 dB on real
   profiles.
 - **Presets:** every Meshtastic region and modem preset, taken from the firmware (`meshtastic/ANZ/LONG_FAST`,
   `meshtastic/EU_868/MEDIUM_FAST`, …).
@@ -34,7 +34,7 @@ sticks out 157 m above the line at 8.95 km). `suggest_repeater` finds a site at 
 +44 dB**.
 
 It's free, MIT, runs on your machine and needs no API keys:
-https://github.com/Joaquincuevas/lorascope
+https://github.com/Joaquincuevas/ridgehop
 
 What I'd love from this sub:
 1. **Field data.** If you have two nodes with known positions and antenna heights and their SNR/RSSI, I want to

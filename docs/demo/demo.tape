@@ -1,4 +1,4 @@
-# Records docs/demo/demo.gif from a real Claude Code session using lorascope.
+# Records docs/demo/demo.gif from a real Claude Code session using ridgehop.
 # Run through ./make_demo.sh (it checks the prerequisites), from the repo root.
 Output docs/demo/demo.gif
 
@@ -14,7 +14,7 @@ Hide
 Type "clear" Enter
 Show
 
-Type "claude --mcp-config docs/demo/mcp.json --allowedTools 'mcp__lorascope__*'" Enter
+Type "claude --mcp-config docs/demo/mcp.json --allowedTools 'mcp__ridgehop__*'" Enter
 Sleep 6s
 Type "I have a Meshtastic node (Chile, ANZ, LONG_FAST) at -33.4261,-70.6106 with the antenna at 2 m. Does it reach -33.3497,-70.5178? If not, where should I put a repeater?"
 Sleep 500ms

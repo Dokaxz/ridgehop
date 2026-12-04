@@ -1,6 +1,6 @@
 # Demo
 
-The README GIF is a real Claude Code session that uses lorascope over MCP. Everything needed to re-record it lives
+The README GIF is a real Claude Code session that uses ridgehop over MCP. Everything needed to re-record it lives
 here.
 
 ## Regenerate
@@ -11,7 +11,7 @@ claude                    # log in once, then exit
 docs/demo/make_demo.sh    # from the repo root; writes docs/demo/demo.gif
 ```
 
-`demo.tape` starts `claude` with [`mcp.json`](mcp.json) (lorascope from this checkout) and only the lorascope tools
+`demo.tape` starts `claude` with [`mcp.json`](mcp.json) (ridgehop from this checkout) and only the ridgehop tools
 pre-approved, types the prompt and records ~50 s. It runs a real session on your Claude account.
 
 ## Script (10 s cut)
@@ -27,4 +27,4 @@ Speed up the waiting parts in post (e.g. `ffmpeg -i demo.gif -filter:v "setpts=0
 ## Until the GIF exists
 
 [`placeholder.svg`](placeholder.svg) and [`coverage-san-cristobal-10km.png`](coverage-san-cristobal-10km.png) are
-real lorascope outputs (same numbers as `scripts/smoke_stdio.py`), not a mock-up of a Claude session.
+real ridgehop outputs (same numbers as `scripts/smoke_stdio.py`), not a mock-up of a Claude session.

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from lorascope import itm, radio, terrain
+from ridgehop import itm, radio, terrain
 
 K_FACTOR = 4 / 3  # standard effective Earth radius factor
 C_M_S = 299_792_458.0

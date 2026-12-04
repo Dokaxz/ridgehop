@@ -78,7 +78,7 @@ meshtastic:
     ITU2_70CM:  {freq_start_mhz: 420.0,   freq_end_mhz: 450.0,   power_limit_dbm: 30}
     ITU3_70CM:  {freq_start_mhz: 430.0,   freq_end_mhz: 450.0,   power_limit_dbm: 30}
     LORA_24:    {freq_start_mhz: 2400.0,  freq_end_mhz: 2483.5,  power_limit_dbm: 10, wide_lora: true}
-  # The exact channel frequency depends on Meshtastic's channel-name hash; lorascope uses the band centre
+  # The exact channel frequency depends on Meshtastic's channel-name hash; ridgehop uses the band centre
   # (a 26 MHz shift changes ITM loss by <0.3 dB at 915 MHz). Override with freq_mhz if you know your slot.
 
   modem_presets:             # [MT-FW-MODEM] bw_khz / bw_wide_khz (LORA_24), sf, cr (4/x)

@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/lorascope/
+      url: https://pypi.org/project/ridgehop/
     permissions:
       id-token: write  # PyPI Trusted Publishing, no tokens
     steps:

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from lorascope import link, repeater, terrain
+from ridgehop import link, repeater, terrain
 
 PROVIDENCIA = (-33.4261, -70.6106)
 LO_BARNECHEA = (-33.3497, -70.5178)

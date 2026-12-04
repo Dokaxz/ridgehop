@@ -1,6 +1,6 @@
 import pytest
 
-from lorascope import radio
+from ridgehop import radio
 
 # Official Meshtastic preset table (docs/about/overview/radio-settings.mdx): link budget with 22 dBm TX, 0 dBi antennas.
 OFFICIAL_LINK_BUDGET_DB = {

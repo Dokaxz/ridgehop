@@ -1,17 +1,19 @@
-# lorascope
+# ridgehop
 
-[![CI](https://github.com/Joaquincuevas/lorascope/actions/workflows/ci.yml/badge.svg)](https://github.com/Joaquincuevas/lorascope/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/lorascope)](https://pypi.org/project/lorascope/)
+[![CI](https://github.com/Joaquincuevas/ridgehop/actions/workflows/ci.yml/badge.svg)](https://github.com/Joaquincuevas/ridgehop/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/ridgehop)](https://pypi.org/project/ridgehop/)
 [![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
 
-**Pregúntale a tu agente de IA si tu enlace LoRa / Meshtastic alcanza, y dónde poner el repetidor si no. Terreno real y modelo de propagación real, sin adivinar.**
+**Will your LoRa link reach? If not, where to hop.**
 
-lorascope es un servidor [MCP](https://modelcontextprotocol.io). Le da a Claude (o a cualquier cliente MCP) el terreno
+Pregúntale a tu agente de IA si tu enlace LoRa / Meshtastic alcanza, y dónde poner el repetidor si no. Terreno real y modelo de propagación real, sin adivinar.
+
+ridgehop es un servidor [MCP](https://modelcontextprotocol.io). Le da a Claude (o a cualquier cliente MCP) el terreno
 de Copernicus GLO-30 (30 m) y el modelo de propagación Longley-Rice / ITM, con presets para todas las regiones y modem
 presets de Meshtastic. Corre en tu computador: no hay backend ni API keys.
 
-![lorascope respondiendo una pregunta de enlace](docs/demo/placeholder.svg)
+![ridgehop respondiendo una pregunta de enlace](docs/demo/placeholder.svg)
 
 <sub>Placeholder con salida real de las tools; el GIF de una sesión completa de Claude Code lo genera
 [`docs/demo/make_demo.sh`](docs/demo/).</sub>
@@ -19,12 +21,12 @@ presets de Meshtastic. Corre en tu computador: no hay backend ni API keys.
 ## Inicio rápido
 
 ```bash
-git clone https://github.com/Joaquincuevas/lorascope && cd lorascope
-claude mcp add lorascope -- uvx --from "$PWD" lorascope
+git clone https://github.com/Joaquincuevas/ridgehop && cd ridgehop
+claude mcp add ridgehop -- uvx --from "$PWD" ridgehop
 claude "¿Un nodo Meshtastic en -33.4261,-70.6106 llega a -33.3497,-70.5178? Si no, ¿dónde pongo un repetidor?"
 ```
 
-Requiere [uv](https://docs.astral.sh/uv/). Cuando lorascope esté en PyPI bastará con `uvx lorascope`, sin clonar.
+Requiere [uv](https://docs.astral.sh/uv/). Cuando ridgehop esté en PyPI bastará con `uvx ridgehop`, sin clonar.
 
 ## Tools
 
@@ -40,41 +42,43 @@ Requiere [uv](https://docs.astral.sh/uv/). Cuando lorascope esté en PyPI bastar
 - `lorawan/AU915/DR0`–`DR6` (TTN Chile usa AU915 FSB2).
 - `meshcore/firmware_default`.
 
-Cada valor cita su fuente en [`src/lorascope/presets.yaml`](src/lorascope/presets.yaml).
+Cada valor cita su fuente en [`src/ridgehop/presets.yaml`](src/ridgehop/presets.yaml).
 
 ## Configuración
 
-**Claude Code:** `claude mcp add lorascope -- uvx --from /ruta/a/lorascope lorascope` (o `uvx lorascope` cuando esté en PyPI).
+**Claude Code:** `claude mcp add ridgehop -- uvx --from /ruta/a/ridgehop ridgehop` (o `uvx ridgehop` cuando esté en PyPI).
 
 **Claude Desktop** (`claude_desktop_config.json`):
 
 ```json
 {
   "mcpServers": {
-    "lorascope": { "command": "uvx", "args": ["--from", "/ruta/a/lorascope", "lorascope"] }
+    "ridgehop": { "command": "uvx", "args": ["--from", "/ruta/a/ridgehop", "ridgehop"] }
   }
 }
 ```
 
-La primera consulta en una zona nueva descarga un tile de terreno de ~40 MB a `~/.cache/lorascope`.
+La primera consulta en una zona nueva descarga un tile de terreno de ~40 MB a `~/.cache/ridgehop`.
 
 ## En qué se diferencia
 
-- **[CORIOTLAB/LoRaScope](https://github.com/CORIOTLAB/LoRaScope)**: otro proyecto con un nombre parecido. Es hardware abierto para mapear cobertura LoRaWAN y medir calidad GNSS. lorascope es solo software: un servidor MCP que predice enlaces sobre terreno.
-- **[LoRascope · Meshsight](https://github.com/fsaritome/LoRascope-Meshsight)**: también tiene un nombre parecido. Es una app web para planificar enlaces MeshCore/Meshtastic sobre un mapa. lorascope no tiene interfaz; lo usa un agente.
-- **Frente al Site Planner de Meshtastic, CloudRF, SPLAT! y Radio Mobile:** lorascope usa el mismo modelo ITM que el Site Planner y SPLAT!, pero expuesto como tools para agentes, con búsqueda automática de repetidores y presets completos de Meshtastic. No reemplaza esas herramientas: sirve para obtener una respuesta verificada en medio de una conversación. La tabla comparativa completa está en el [README en inglés](README.md#how-it-differs).
+ridgehop se llamaba **lorascope** antes de su primer release. Se renombró para no confundirse con dos proyectos sin relación:
+
+- **[LoRascope · Meshsight](https://github.com/fsaritome/LoRascope-Meshsight)**: app web para planificar enlaces MeshCore/Meshtastic sobre un mapa. ridgehop no tiene interfaz; lo usa un agente.
+- **[CORIOTLAB/LoRaScope](https://github.com/CORIOTLAB/LoRaScope)**: hardware abierto para medir cobertura LoRaWAN en terreno. ridgehop la predice a partir del terreno.
+- **Frente al Site Planner de Meshtastic, CloudRF, SPLAT! y Radio Mobile:** ridgehop usa el mismo modelo ITM que el Site Planner y SPLAT!, pero expuesto como tools para agentes, con búsqueda automática de repetidores y presets completos de Meshtastic. No reemplaza esas herramientas: sirve para obtener una respuesta verificada en medio de una conversación. La tabla comparativa completa está en el [README en inglés](README.md#how-it-differs).
 
 ## Precisión y limitaciones
 
 - El motor ITM coincide con el de SPLAT! (el del Site Planner) y con la implementación de referencia de NTIA, con diferencias de hasta 0.01 dB en perfiles reales de Santiago ([método](tests/README.md)).
 - Eso valida el modelo, no el terreno. GLO-30 es un modelo de superficie de 30 m y no modela edificios individuales, follaje ni interferencia.
-- El umbral de 10 dB para `reachable` es una regla práctica, no una calibración ([#25](https://github.com/Joaquincuevas/lorascope/issues/25)).
+- El umbral de 10 dB para `reachable` es una regla práctica, no una calibración ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
 
 Es una predicción: confírmala con una prueba de alcance.
 
 ## Atribución y licencias
 
-- **Código de lorascope:** MIT.
+- **Código de ridgehop:** MIT.
 - **Terreno:** Copernicus DEM GLO-30, *© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA*.
 - **Modelo:** ITM de NTIA/ITS, vía [itmlogic](https://github.com/edwardoughton/itmlogic) (MIT).
 

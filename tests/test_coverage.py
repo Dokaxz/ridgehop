@@ -5,7 +5,7 @@ import time
 import numpy as np
 import pytest
 
-from lorascope import coverage, radio, terrain
+from ridgehop import coverage, radio, terrain
 
 SAN_CRISTOBAL = (-33.4253, -70.6331)
 ANZ = "meshtastic/ANZ/LONG_FAST"

@@ -1,14 +1,14 @@
-# Contributing to lorascope
+# Contributing to ridgehop
 
-Thanks for helping! lorascope is small on purpose: an MCP server that answers "will this LoRa link reach?" with real
+Thanks for helping! ridgehop is small on purpose: an MCP server that answers "will this LoRa link reach?" with real
 terrain and a real propagation model. Contributions that make those answers more correct, better sourced or easier
 to use are the most welcome.
 
 ## Good places to start
 
-- Issues labeled [`good first issue`](https://github.com/Joaquincuevas/lorascope/labels/good%20first%20issue): each
+- Issues labeled [`good first issue`](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): each
   one says where in the code to start.
-- [`help wanted`](https://github.com/Joaquincuevas/lorascope/labels/help%20wanted): bigger pieces (multi-hop,
+- [`help wanted`](https://github.com/Joaquincuevas/ridgehop/labels/help%20wanted): bigger pieces (multi-hop,
   clutter, calibration with real measurements).
 - **Real-world measurements.** If you have two nodes with known positions and heights and their SNR/RSSI, open an
   issue with the numbers. Calibration data is the most valuable thing you can give this project.
@@ -16,9 +16,9 @@ to use are the most welcome.
 ## Setup
 
 ```bash
-git clone https://github.com/Joaquincuevas/lorascope && cd lorascope
+git clone https://github.com/Joaquincuevas/ridgehop && cd ridgehop
 uv sync
-uv run pytest                     # first run downloads ~80 MB of Copernicus terrain to ~/.cache/lorascope
+uv run pytest                     # first run downloads ~80 MB of Copernicus terrain to ~/.cache/ridgehop
 uv run pytest -m "not network"    # offline subset
 uv run ruff check . && uv run ruff format --check .
 uv run python scripts/smoke_stdio.py   # starts the server with uvx and calls every tool over stdio
@@ -26,9 +26,9 @@ uv run python scripts/smoke_stdio.py   # starts the server with uvx and calls ev
 
 ## Ground rules
 
-- **Cite your sources.** Every radio value in `src/lorascope/presets.yaml` names where it comes from (firmware file,
+- **Cite your sources.** Every radio value in `src/ridgehop/presets.yaml` names where it comes from (firmware file,
   official docs, regional parameters). If you can't find a source, mark it `TODO` instead of guessing.
-- **Don't break the model validation.** `tests/test_itm.py` compares lorascope against SPLAT! (the Meshtastic Site
+- **Don't break the model validation.** `tests/test_itm.py` compares ridgehop against SPLAT! (the Meshtastic Site
   Planner engine) and the NTIA reference. If you touch `itm.py`, regenerate the reference with
   `uv run python tests/reference/make_reference.py` (needs git and a C++ compiler) and explain any change.
 - **Tests that download terrain** must be marked `@pytest.mark.network`.

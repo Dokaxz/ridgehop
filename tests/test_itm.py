@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from lorascope import itm
+from ridgehop import itm
 
 DATA = Path(__file__).parent / "data"
 REFERENCE = json.loads((Path(__file__).parent / "reference" / "reference.json").read_text())

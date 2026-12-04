@@ -3,7 +3,7 @@
 ```
 Les pregunté a varios modelos de IA si mi radio LoRa en Providencia llegaba a Lo Barnechea. Todos me dijeron algo como "LoRa alcanza unos 10 km". La respuesta real es que no: hay un cerro 157 m por encima de la línea.
 
-Así que construí lorascope, un servidor MCP open source que le da a Claude (y a cualquier agente) física de radio de verdad:
+Así que construí ridgehop, un servidor MCP open source que le da a Claude (y a cualquier agente) física de radio de verdad:
 
 📡 Terreno real: Copernicus GLO-30 (30 m, todo el planeta), descargado y cacheado en local.
 📐 Modelo Longley-Rice / ITM, el mismo que usa el Site Planner de Meshtastic. Lo validé contra SPLAT! y contra la implementación de referencia de NTIA: diferencias de 0.01 dB en perfiles reales de Santiago.
@@ -18,7 +18,7 @@ Lo más interesante de construirlo fue validar: compilé SPLAT! y el código de 
 
 Es MIT, corre en tu computador y no necesita API keys. Si tienes nodos Meshtastic o LoRaWAN y mediciones de SNR entre ellos, me ayudarías mucho a calibrarlo.
 
-👉 https://github.com/Joaquincuevas/lorascope
+👉 https://github.com/Joaquincuevas/ridgehop
 
 #Meshtastic #LoRa #IoT #IA #OpenSource #Chile #UAndes
 ```

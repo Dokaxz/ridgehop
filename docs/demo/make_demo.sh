@@ -6,6 +6,6 @@ cd "$(dirname "$0")/../.."
 for bin in vhs uv claude; do
   command -v "$bin" >/dev/null || { echo "missing: $bin" >&2; exit 1; }
 done
-uv run python -c "from lorascope import terrain; terrain.elevation(-33.4, -70.6)"  # warm the terrain cache
+uv run python -c "from ridgehop import terrain; terrain.elevation(-33.4, -70.6)"  # warm the terrain cache
 vhs docs/demo/demo.tape
 echo "wrote docs/demo/demo.gif"

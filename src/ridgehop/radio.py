@@ -11,7 +11,7 @@ DEFAULT_PRESET = "meshtastic/US/LONG_FAST"
 
 @functools.cache
 def data() -> dict:
-    return yaml.safe_load(files("lorascope").joinpath("presets.yaml").read_text(encoding="utf-8"))
+    return yaml.safe_load(files("ridgehop").joinpath("presets.yaml").read_text(encoding="utf-8"))
 
 
 def sensitivity_dbm(sf: int, bw_khz: float) -> float:
