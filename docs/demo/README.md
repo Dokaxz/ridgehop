@@ -1,30 +1,31 @@
 # Demo
 
-The README GIF is a real Claude Code session that uses ridgehop over MCP. Everything needed to re-record it lives
-here.
+`demo.gif` (README) shows a **real** Claude Code session that uses ridgehop over MCP, replayed at reading speed.
 
-## Regenerate
+## How it's made
 
 ```bash
-brew install vhs          # or see https://github.com/charmbracelet/vhs
-claude                    # log in once, then exit
-docs/demo/make_demo.sh    # from the repo root; writes docs/demo/demo.gif
+brew install vhs                  # https://github.com/charmbracelet/vhs
+docs/demo/make_demo.sh            # from the repo root
+docs/demo/make_demo.sh --replay-only   # re-record the GIF from the existing session.jsonl
 ```
 
-`demo.tape` starts `claude` with [`mcp.json`](mcp.json) (ridgehop from this checkout) and only the ridgehop tools
-pre-approved, types the prompt and records ~50 s. It runs a real session on your Claude account.
+1. `make_demo.sh` runs `claude -p` (non-interactive, so there's no folder-trust prompt) with
+   [`mcp.json`](mcp.json): ridgehop from this checkout, only ridgehop's tools pre-approved. It keeps the prompt, the
+   ridgehop tool calls and results, and Claude's final answer in [`session.jsonl`](session.jsonl). No paths or
+   account data are kept. This step uses your Claude account.
+2. [`render_session.py`](render_session.py) replays that log with short pauses, and [`demo.tape`](demo.tape) records
+   it with VHS. The GIF is ~20 s, while the live session takes ~25 s, mostly model latency.
 
-## Script (10 s cut)
+Every number in the GIF is in `session.jsonl`, exactly as the tools returned it.
 
-1. **0–2 s:** the prompt: *"I have a Meshtastic node (Chile, ANZ, LONG_FAST) at -33.4261,-70.6106 with the antenna
-   at 2 m. Does it reach -33.3497,-70.5178? If not, where should I put a repeater?"*
-2. **2–5 s:** the `link_check` call → `unreachable: margin -20.1 dB (terrain blocks the line by 157 m at 8.95 km)`.
-3. **5–8 s:** the `suggest_repeater` call → best site at 1314 m, weakest hop +44.3 dB.
-4. **8–10 s:** Claude's one-line answer with the coordinates.
+## The prompt
 
-Speed up the waiting parts in post (e.g. `ffmpeg -i demo.gif -filter:v "setpts=0.3*PTS" demo-fast.gif`).
+> I have a Meshtastic node in Chile (preset meshtastic/ANZ/LONG_FAST) at -33.4261,-70.6106 with the antenna at 2 m.
+> Does it reach -33.3497,-70.5178? If not, where should I put a repeater? Answer in English, in 3 short lines.
 
-## Until the GIF exists
+Claude calls `link_check` (unreachable, −20.1 dB: a ridge 157 m above the line) and then `suggest_repeater` (a site at
+1,314 m with +44.3 dB on the weaker hop).
 
-[`placeholder.svg`](placeholder.svg) and [`coverage-san-cristobal-10km.png`](coverage-san-cristobal-10km.png) are
-real ridgehop outputs (same numbers as `scripts/smoke_stdio.py`), not a mock-up of a Claude session.
+[`coverage-san-cristobal-10km.png`](coverage-san-cristobal-10km.png) is a `coverage` PNG overlay (San Cristóbal
+summit, 10 m mast, 10 km).
