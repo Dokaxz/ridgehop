@@ -13,10 +13,9 @@ ridgehop es un servidor [MCP](https://modelcontextprotocol.io). Le da a Claude (
 de Copernicus GLO-30 (30 m) y el modelo de propagación Longley-Rice / ITM, con presets para todas las regiones y modem
 presets de Meshtastic. Corre en tu computador: no hay backend ni API keys.
 
-![ridgehop respondiendo una pregunta de enlace](docs/demo/placeholder.svg)
+![ridgehop respondiendo una pregunta de enlace en Claude Code](docs/demo/demo.gif)
 
-<sub>Placeholder con salida real de las tools; el GIF de una sesión completa de Claude Code lo genera
-[`docs/demo/make_demo.sh`](docs/demo/).</sub>
+<sub>Una sesión real de Claude Code usando ridgehop, reproducida desde su log ([`docs/demo/`](docs/demo/)).</sub>
 
 ## Inicio rápido
 
@@ -69,6 +68,15 @@ ridgehop se llamaba **lorascope** antes de su primer release. Se renombró para 
 - **Frente al Site Planner de Meshtastic, CloudRF, SPLAT! y Radio Mobile:** ridgehop usa el mismo modelo ITM que el Site Planner y SPLAT!, pero expuesto como tools para agentes, con búsqueda automática de repetidores y presets completos de Meshtastic. No reemplaza esas herramientas: sirve para obtener una respuesta verificada en medio de una conversación. La tabla comparativa completa está en el [README en inglés](README.md#how-it-differs).
 
 ## Precisión y limitaciones
+
+Verificado con los tres récords tierra-tierra de la página oficial
+[Range Tests](https://meshtastic.org/docs/overview/range-tests/) de Meshtastic ([detalle](docs/accuracy.md)):
+
+| Récord | ridgehop vs SPLAT! (Site Planner) | Predicción de ridgehop | Realidad |
+|---|---|---|---|
+| 331 km, Apeninos → Snežnik | −0.05 dB | marginal, +5.7 dB | funcionó |
+| 254 km, Hailstone Butte → West Butte | +0.21 dB | marginal, +4.4 dB | funcionó |
+| 166 km, Karioi → Taranaki | +0.15 dB | reachable, +27.5 dB | funcionó |
 
 - El motor ITM coincide con el de SPLAT! (el del Site Planner) y con la implementación de referencia de NTIA, con diferencias de hasta 0.01 dB en perfiles reales de Santiago ([método](tests/README.md)).
 - Eso valida el modelo, no el terreno. GLO-30 es un modelo de superficie de 30 m y no modela edificios individuales, follaje ni interferencia.

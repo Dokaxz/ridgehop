@@ -14,11 +14,13 @@ Qué puede hacer el agente:
 • suggest_repeater: si no llega, busca cerros alrededor del trayecto y los ordena por el salto más débil. En el caso de Providencia → Lo Barnechea encuentra un sitio a 1.314 m con +44 dB en ambos saltos.
 • coverage: mapa de cobertura en GeoJSON y PNG (10 km en ~1 segundo).
 
+También lo contrasté con los tres récords oficiales de alcance de Meshtastic (331, 254 y 166 km): los tres salen viables, como en la realidad, y difieren menos de 0,21 dB del Site Planner. La lección más útil: mover la antena 60 m fuera de la cumbre cambió +5,7 dB a −52 dB.
+
 Lo más interesante de construirlo fue validar: compilé SPLAT! y el código de NTIA solo para comparar, y escribí un test que verifica que mi fórmula de sensibilidad reproduce la tabla oficial de link budget de Meshtastic.
 
 Es MIT, corre en tu computador y no necesita API keys. Si tienes nodos Meshtastic o LoRaWAN y mediciones de SNR entre ellos, me ayudarías mucho a calibrarlo.
 
-👉 https://github.com/Joaquincuevas/ridgehop
+🎥 Demo y código: https://github.com/Joaquincuevas/ridgehop
 
 #Meshtastic #LoRa #IoT #IA #OpenSource #Chile #UAndes
 ```

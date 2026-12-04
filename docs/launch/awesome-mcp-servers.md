@@ -26,6 +26,8 @@ ridgehop is a local (stdio) Python MCP server that answers "will this LoRa / Mes
 with real terrain (Copernicus GLO-30) and the ITM / Longley-Rice propagation model. Tools: `link_check`,
 `suggest_repeater`, `coverage` (GeoJSON + PNG) and `elevation_profile`. No API keys.
 
+Validated against Meshtastic's documented range records (docs/accuracy.md); demo GIF in the README.
+
 Glama listing backlink: https://glama.ai/mcp/servers/Joaquincuevas/ridgehop (linked from the README, section
 "Try it on Glama").
 ```

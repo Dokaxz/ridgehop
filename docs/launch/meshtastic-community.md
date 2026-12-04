@@ -1,6 +1,8 @@
 # Meshtastic forum / Discord
 
-Post in the community's projects / show-and-tell space (check the current channel or category name and its rules).
+Post in the community's projects / show-and-tell space (check the current channel name and its rules).
+**Note:** `meshtastic.discourse.group` didn't resolve on 2026-12-04 (the official docs link to archived copies), so the
+Discord message is probably the one to use; keep the forum version for whatever forum the community uses now.
 Keep it short; link the repo.
 
 ## Forum post
@@ -18,10 +20,12 @@ questions with terrain and the ITM model instead of guessing ranges.
   `min(region limit, 22 dBm)`, like the firmware does on SX126x radios.
 - Tools: `link_check`, `suggest_repeater` (ranks hilltops by the weaker hop) and `coverage` (GeoJSON + PNG).
 
+- Checked against the three ground records on the Range Tests docs page (331/254/166 km): all predicted viable.
+
 It's not meant to replace the Site Planner: it's for asking mid-conversation, e.g. "which of these three rooftops
 should host the router?".
 
-Repo: https://github.com/Joaquincuevas/ridgehop
+Repo (with a 20 s demo GIF): https://github.com/Joaquincuevas/ridgehop
 
 I'm looking for range-test data (positions, heights, SNR) to calibrate it, and for corrections to the region and
 preset values if I missed something. I've contributed to Meshtastic before, and I'm happy to upstream anything
