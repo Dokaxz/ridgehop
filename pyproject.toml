@@ -10,7 +10,7 @@ authors = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "mcp>=1.10",
+    "mcp>=2",
     "itmlogic>=1.2",
     "numpy>=1.26",
     "rasterio>=1.3",
