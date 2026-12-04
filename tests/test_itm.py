@@ -18,7 +18,7 @@ def test_ntia_official_example():
     assert len(elev) == n + 1
     r = itm.path_loss(elev, step, 15, 3, 3500, time=0.5, situation=0.5, n0=301)
     assert r["loss_db"] == pytest.approx(114.5, abs=0.1)
-    assert r["mode"] == "línea de vista"
+    assert r["mode"] == "line of sight"
 
 
 @pytest.mark.parametrize("link", REFERENCE["links"], ids=lambda l: l["name"])
@@ -31,7 +31,7 @@ def test_matches_site_planner_splat_and_ntia(link):
 
 def test_flat_short_path_is_near_free_space():
     r = itm.path_loss(np.zeros(101), 10.0, 30, 30, 915)
-    assert r["mode"] == "línea de vista"
+    assert r["mode"] == "line of sight"
     assert r["loss_db"] == pytest.approx(r["free_space_db"], abs=3)
 
 

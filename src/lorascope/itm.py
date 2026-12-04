@@ -44,9 +44,9 @@ def path_loss(
     elev = [float(z) for z in elev_m]
     n = len(elev) - 1
     if n < 2:
-        raise ValueError("el perfil necesita al menos 3 puntos")
+        raise ValueError("the profile needs at least 3 points")
     if not 20 <= f_mhz <= 20000:
-        raise ValueError("ITM es válido entre 20 MHz y 20 GHz")
+        raise ValueError("ITM is valid between 20 MHz and 20 GHz")
     pfl = [n, float(step_m)] + elev  # itmlogic indexa con pfl[0]: debe ser int
 
     # Elevación media del perfil, mismo rango de índices que SPLAT!.
@@ -83,11 +83,11 @@ def path_loss(
 
     q = prop["dist"] - prop["dla"]
     if q < 0:
-        mode = "línea de vista"
+        mode = "line of sight"
     else:
-        mode = "un horizonte" if int(q) == 0 else "dos horizontes"
+        mode = "single horizon" if int(q) == 0 else "double horizon"
         diffraction = prop["dist"] <= prop["dlsa"] or prop["dist"] <= prop.get("dx", math.inf)
-        mode += ", domina difracción" if diffraction else ", domina troposcatter"
+        mode += ", diffraction dominant" if diffraction else ", troposcatter dominant"
 
     return {
         "loss_db": float(free_space + variability),

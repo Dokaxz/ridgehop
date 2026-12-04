@@ -17,8 +17,8 @@ log = logging.getLogger(__name__)
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
 EARTH_RADIUS_M = 6371008.8
 ATTRIBUTION = (
-    "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, "
-    "provisto bajo COPERNICUS por la Unión Europea y la ESA."
+    "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, "
+    "provided under COPERNICUS by the European Union and ESA; all rights reserved."
 )
 
 
@@ -74,7 +74,7 @@ def elevation(lats, lons) -> np.ndarray:
     lats = np.atleast_1d(np.asarray(lats, dtype=float))
     lons = np.atleast_1d(np.asarray(lons, dtype=float))
     if np.any(np.abs(lats) > 90) or np.any(np.abs(lons) > 180):
-        raise ValueError("coordenadas fuera de rango")
+        raise ValueError("coordinates out of range")
     out = np.zeros_like(lats)
     keys = np.array([tile_name(a, o) for a, o in zip(lats, lons)])
     for name in np.unique(keys):
@@ -105,7 +105,7 @@ def great_circle(a, b, samples: int):
         math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2)
     )
     if d == 0:
-        raise ValueError("A y B son el mismo punto")
+        raise ValueError("A and B are the same point")
     f = np.linspace(0.0, 1.0, samples)
     s1, s2 = np.sin((1 - f) * d) / math.sin(d), np.sin(f * d) / math.sin(d)
     x = s1 * math.cos(la1) * math.cos(lo1) + s2 * math.cos(la2) * math.cos(lo2)
@@ -122,7 +122,7 @@ def profile(a, b, samples: int | None = None) -> dict:
     if samples is None:
         samples = int(min(max(dist / 30.0, 10), 4000)) + 1
     if not 3 <= samples <= 10000:
-        raise ValueError("samples debe estar entre 3 y 10000")
+        raise ValueError("samples must be between 3 and 10000")
     lats, lons, dist = great_circle(a, b, samples)
     return {
         "lats": lats,
