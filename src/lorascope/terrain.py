@@ -23,7 +23,7 @@ ATTRIBUTION = (
 
 
 def cache_dir() -> Path:
-    path = Path(os.environ.get("LLEGA_CACHE", Path.home() / ".cache" / "llega"))
+    path = Path(os.environ.get("LORASCOPE_CACHE", Path.home() / ".cache" / "lorascope"))
     path.mkdir(parents=True, exist_ok=True)
     return path
 

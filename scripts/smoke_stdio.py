@@ -1,4 +1,4 @@
-"""Prueba de humo: levanta `uvx --from <repo> llega` y llama las 2 tools por stdio.
+"""Prueba de humo: levanta `uvx --from <repo> lorascope` y llama las 2 tools por stdio.
 
 Uso:  uv run python scripts/smoke_stdio.py
 Sale con código 0 si todo responde como se espera.
@@ -17,7 +17,7 @@ MANQUEHUE = {"lat": -33.35082, "lon": -70.58222}
 
 
 async def main() -> int:
-    server = StdioServerParameters(command="uvx", args=["--from", str(REPO), "llega"])
+    server = StdioServerParameters(command="uvx", args=["--from", str(REPO), "lorascope"])
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         names = sorted(t.name for t in (await session.list_tools()).tools)
@@ -35,7 +35,7 @@ async def main() -> int:
         )
         assert not res.is_error, res.content
         r = res.structured_content
-        assert r["verdict"] == "llega", r
+        assert r["verdict"] == "reachable", r
         print(f"link_budget: {r['summary']}")
 
         bad = await session.call_tool("link_budget", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "no_existe"})

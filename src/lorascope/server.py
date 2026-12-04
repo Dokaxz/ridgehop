@@ -1,4 +1,4 @@
-"""Servidor MCP de llega (stdio)."""
+"""Servidor MCP de lorascope (stdio)."""
 
 import logging
 import sys
@@ -9,13 +9,13 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
-from llega import link, terrain
+from lorascope import link, terrain
 
 mcp = MCPServer(
-    "llega",
+    "lorascope",
     instructions=(
         "Planificación de enlaces LoRa sobre terreno real (Copernicus GLO-30) con el modelo ITM/Longley-Rice. "
-        "Usa link_budget para saber si una radio llega de A a B; no estimes alcances de memoria."
+        "Usa link_budget para saber si una radio alcanza de A a B; no estimes alcances de memoria."
     ),
 )
 
@@ -60,8 +60,8 @@ def link_budget(
     height_a_m: Annotated[float, Field(ge=0, le=3000, description="Altura de la antena A sobre el suelo (m)")] = 2.0,
     height_b_m: Annotated[float, Field(ge=0, le=3000, description="Altura de la antena B sobre el suelo (m)")] = 2.0,
 ) -> dict[str, Any]:
-    """¿Llega la radio de A a B? Pérdida ITM, potencia recibida, margen, despeje de Fresnel,
-    obstrucción principal y veredicto (llega / marginal / no_llega).
+    """¿Alcanza la radio de A a B? Pérdida ITM, potencia recibida, margen, despeje de Fresnel,
+    obstrucción principal y veredicto (reachable / marginal / unreachable).
 
     Presets: meshtastic_longfast, meshtastic_mediumfast, meshcore_default, lorawan_au915_sf10."""
     try:
@@ -71,7 +71,7 @@ def link_budget(
 
 
 def main() -> None:
-    logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="llega: %(message)s")
+    logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="lorascope: %(message)s")
     mcp.run("stdio")
 
 

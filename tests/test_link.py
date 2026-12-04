@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from llega import link
+from lorascope import link
 
 SAN_CRISTOBAL = (-33.4253, -70.6331)  # cumbre, Virgen
 MANQUEHUE = (-33.35082, -70.58222)  # cumbre en GLO-30
@@ -12,7 +12,7 @@ LO_BARNECHEA = (-33.3497, -70.5178)  # pueblo de Lo Barnechea
 @pytest.mark.network
 def test_clear_line_of_sight_san_cristobal_manquehue():
     r = link.link_budget(SAN_CRISTOBAL, MANQUEHUE, "meshtastic_longfast", 10, 2)
-    assert r["verdict"] == "llega"
+    assert r["verdict"] == "reachable"
     assert r["line_of_sight"] and r["fresnel_clear"]
     assert r["propagation_mode"] == "línea de vista"
     assert 9 < r["distance_km"] < 10
@@ -22,7 +22,7 @@ def test_clear_line_of_sight_san_cristobal_manquehue():
 @pytest.mark.network
 def test_blocked_providencia_lo_barnechea():
     r = link.link_budget(PROVIDENCIA, LO_BARNECHEA, "meshtastic_longfast", 2, 2)
-    assert r["verdict"] == "no_llega"
+    assert r["verdict"] == "unreachable"
     assert not r["line_of_sight"]
     obs = r["main_obstruction"]
     assert obs["above_line_m"] > 100  # un cerro, no una casa
@@ -58,8 +58,8 @@ def test_geometry_fresnel_partially_blocked():
     assert g["main_obstruction"]["distance_km"] == pytest.approx(1.0)
 
 
-@pytest.mark.parametrize("margin,expected", [(25, "llega"), (10, "llega"), (5, "marginal"), (0, "marginal"),
-                                             (-0.1, "no_llega")])
+@pytest.mark.parametrize("margin,expected", [(25, "reachable"), (10, "reachable"), (5, "marginal"), (0, "marginal"),
+                                             (-0.1, "unreachable")])
 def test_verdict_thresholds(margin, expected):
     assert link.verdict(margin) == expected
 

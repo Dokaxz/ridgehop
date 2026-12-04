@@ -7,7 +7,7 @@ from importlib.resources import files
 import numpy as np
 import yaml
 
-from llega import itm, terrain
+from lorascope import itm, terrain
 
 K_FACTOR = 4 / 3  # radio terrestre efectivo estándar para refracción
 C_M_S = 299_792_458.0
@@ -17,7 +17,7 @@ MARGIN_OK_DB = 10.0  # ver docs/decisions.md D3
 
 @functools.cache
 def presets() -> dict:
-    return yaml.safe_load(files("llega").joinpath("presets.yaml").read_text(encoding="utf-8"))
+    return yaml.safe_load(files("lorascope").joinpath("presets.yaml").read_text(encoding="utf-8"))
 
 
 def geometry(elev_m, step_m: float, h_a_m: float, h_b_m: float, f_mhz: float) -> dict:
@@ -50,8 +50,8 @@ def geometry(elev_m, step_m: float, h_a_m: float, h_b_m: float, f_mhz: float) ->
 
 def verdict(margin_db: float) -> str:
     if margin_db >= MARGIN_OK_DB:
-        return "llega"
-    return "marginal" if margin_db >= 0 else "no_llega"
+        return "reachable"
+    return "marginal" if margin_db >= 0 else "unreachable"
 
 
 def link_budget(a, b, preset: str, height_a_m: float, height_b_m: float, samples: int | None = None) -> dict:
@@ -92,7 +92,7 @@ def link_budget(a, b, preset: str, height_a_m: float, height_b_m: float, samples
         "assumptions": {
             "itm": {**itm.DEFAULTS, "frequency_mhz": f},
             "k_factor": K_FACTOR,
-            "verdict_thresholds_db": {"llega": MARGIN_OK_DB, "marginal": 0.0},
+            "verdict_thresholds_db": {"reachable": MARGIN_OK_DB, "marginal": 0.0},
             "profile_points": len(z),
         },
         "attribution": terrain.ATTRIBUTION,

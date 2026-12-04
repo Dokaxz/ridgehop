@@ -1,6 +1,6 @@
 """Genera tests/reference/reference.json: pérdidas ITM de referencia para enlaces reales de Santiago.
 
-Para cada enlace se arma el perfil con llega.terrain (Copernicus GLO-30) y se le pasa
+Para cada enlace se arma el perfil con lorascope.terrain (Copernicus GLO-30) y se le pasa
 el mismo perfil a:
   - SPLAT! point_to_point_ITM (splat/itwom3.0.cpp), el motor del Site Planner de Meshtastic, y
   - NTIA ITM ITM_P2P_TLS (https://github.com/NTIA/itm), la implementación de referencia.
@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from llega import itm, terrain
+from lorascope import itm, terrain
 
 HERE = Path(__file__).parent
 BUILD = HERE / "build"
@@ -86,20 +86,20 @@ def main() -> None:
         rc = ntia.ITM_P2P_TLS(c(ha), c(hb), pfl, d["climate"], c(d["n0"]), c(F_MHZ), 1, c(d["eps"]), c(d["sgm"]),
                               12, c(d["time"] * 100), c(50.0), c(d["situation"] * 100), ctypes.byref(loss),
                               ctypes.byref(warn))
-        llega_db = itm.path_loss(z, prof["step_m"], ha, hb, F_MHZ)["loss_db"]
+        lorascope_db = itm.path_loss(z, prof["step_m"], ha, hb, F_MHZ)["loss_db"]
         out.append({
             "name": name, "a": a, "b": b, "height_a_m": ha, "height_b_m": hb, "frequency_mhz": F_MHZ,
             "distance_km": prof["distance_m"] / 1000, "step_m": prof["step_m"], "elevation_m": [round(v, 2) for v in z],
             "splat_loss_db": splat_db, "splat_err": err.value,
             "ntia_loss_db": loss.value if rc in (0, 1) else None, "ntia_rc": rc,
         })
-        print(f"| {name} | {prof['distance_m'] / 1000:.1f} | {llega_db:.1f} | {splat_db:.1f} | "
-              f"{loss.value:.1f} | {llega_db - splat_db:+.2f} | {llega_db - loss.value:+.2f} |")
+        print(f"| {name} | {prof['distance_m'] / 1000:.1f} | {lorascope_db:.1f} | {splat_db:.1f} | "
+              f"{loss.value:.1f} | {lorascope_db - splat_db:+.2f} | {lorascope_db - loss.value:+.2f} |")
     (HERE / "reference.json").write_text(json.dumps({
         "generated_with": {
             "splat": f"meshtastic/meshtastic-site-planner@{SITE_PLANNER_REF} splat/itwom3.0.cpp point_to_point_ITM",
             "ntia": "NTIA/itm ITM_P2P_TLS, mdvar=12",
-            "terrain": "Copernicus DEM GLO-30 vía llega.terrain",
+            "terrain": "Copernicus DEM GLO-30 vía lorascope.terrain",
             "params": {**d, "frequency_mhz": F_MHZ, "polarization": "vertical"},
         },
         "links": out,

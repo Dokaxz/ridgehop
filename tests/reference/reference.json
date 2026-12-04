@@ -2,7 +2,7 @@
  "generated_with": {
   "splat": "meshtastic/meshtastic-site-planner@main splat/itwom3.0.cpp point_to_point_ITM",
   "ntia": "NTIA/itm ITM_P2P_TLS, mdvar=12",
-  "terrain": "Copernicus DEM GLO-30 v\u00eda llega.terrain",
+  "terrain": "Copernicus DEM GLO-30 v\u00eda lorascope.terrain",
   "params": {
    "eps": 15.0,
    "sgm": 0.005,

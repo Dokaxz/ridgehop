@@ -1,7 +1,7 @@
 [project]
-name = "llega"
+name = "lorascope"
 version = "0.1.0"
-description = "¿Llega? Terrain-aware LoRa link planning for AI agents (MCP server, ITM + Copernicus GLO-30)."
+description = "Terrain-aware LoRa link planning for AI agents (MCP server, ITM + Copernicus GLO-30)."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-llega = "llega.server:main"
+lorascope = "lorascope.server:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]
@@ -29,7 +29,7 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["network: necesita descargar tiles de Copernicus (se cachean en ~/.cache/llega)"]
+markers = ["network: necesita descargar tiles de Copernicus (se cachean en ~/.cache/lorascope)"]
 
 [tool.uv]
 # Sin esto, `uvx --from .` reutiliza un build viejo aunque cambie el código.
