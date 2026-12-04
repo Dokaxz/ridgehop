@@ -9,6 +9,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
+from lorascope import coverage as cov
 from lorascope import link, radio, repeater, terrain
 
 mcp = MCPServer(
@@ -107,6 +108,29 @@ def suggest_repeater(
     return _tool_errors(
         repeater.suggest_repeater, (a.lat, a.lon), (b.lat, b.lon), preset, search_radius_km=search_radius_km,
         height_a_m=height_a_m, height_b_m=height_b_m, repeater_height_m=repeater_height_m, max_results=max_results,
+    )
+
+
+@mcp.tool()
+def coverage(
+    point: Point,
+    radius_km: Annotated[float, Field(ge=0.5, le=100, description="Radius to sweep (km)")] = 10.0,
+    preset: Preset = None,
+    height_m: Height = 2.0,
+    rx_height_m: Height = 2.0,
+    radials: Annotated[int, Field(ge=8, le=720, description="Number of radial profiles (120 = every 3 degrees)")] = 120,
+    png: Annotated[bool, Field(description="Also render a transparent PNG overlay and return its path and bounds")] = False,
+    include_geojson: Annotated[
+        bool, Field(description="Return the GeoJSON inline too (it is always written to geojson_path; inline output "
+                                "can be tens of KB)")
+    ] = False,
+) -> dict[str, Any]:
+    """Area a node at `point` covers: radial ITM sweep over real terrain. Returns area stats per margin band
+    (reachable >= 10 dB, marginal 0-10 dB), farthest reachable distance, a GeoJSON file with one MultiPolygon per
+    band and an optional PNG overlay."""
+    return _tool_errors(
+        cov.coverage, (point.lat, point.lon), radius_km, preset, height_m=height_m, rx_height_m=rx_height_m,
+        radials=radials, png=png, include_geojson=include_geojson,
     )
 
 
