@@ -1,27 +1,18 @@
-"""Presupuesto de enlace A→B: ITM sobre terreno real, primera zona de Fresnel y veredicto."""
-
-import functools
-import math
-from importlib.resources import files
+"""Point-to-point link check: ITM over real terrain, first Fresnel zone clearance and a verdict."""
 
 import numpy as np
-import yaml
 
-from lorascope import itm, terrain
+from lorascope import itm, radio, terrain
 
-K_FACTOR = 4 / 3  # radio terrestre efectivo estándar para refracción
+K_FACTOR = 4 / 3  # standard effective Earth radius factor
 C_M_S = 299_792_458.0
-FRESNEL_OK = 0.6  # despeje mínimo usual de la 1.ª zona de Fresnel
-MARGIN_OK_DB = 10.0  # ver docs/decisions.md D3
-
-
-@functools.cache
-def presets() -> dict:
-    return yaml.safe_load(files("lorascope").joinpath("presets.yaml").read_text(encoding="utf-8"))
+FRESNEL_OK = 0.6  # usual minimum clearance of the first Fresnel zone
+MARGIN_OK_DB = 10.0  # see docs/decisions.md D3
+MAX_OBSTRUCTIONS = 5
 
 
 def geometry(elev_m, step_m: float, h_a_m: float, h_b_m: float, f_mhz: float) -> dict:
-    """Despeje de la línea A→B sobre el terreno (con curvatura k=4/3) y de la 1.ª zona de Fresnel."""
+    """Clearance of the A→B line over terrain (k=4/3 Earth bulge) and of the first Fresnel zone."""
     z = np.asarray(elev_m, dtype=float)
     d = np.arange(len(z)) * step_m
     total = d[-1]
@@ -31,20 +22,30 @@ def geometry(elev_m, step_m: float, h_a_m: float, h_b_m: float, f_mhz: float) ->
     wavelength = C_M_S / (f_mhz * 1e6)
     r1 = np.sqrt(wavelength * d[1:-1] * (total - d[1:-1]) / total)
     ratio = clearance / r1
-    blocked = clearance.min() <= 0
-    # Bloqueado: el punto que más sobresale. Libre: el que más invade la zona de Fresnel.
-    i = int(np.argmin(clearance if blocked else ratio))
-    return {
-        "line_of_sight": bool(not blocked),
-        "fresnel_min_clearance_ratio": float(ratio.min()),
-        "fresnel_clear": bool(ratio.min() >= FRESNEL_OK),
-        "main_obstruction": {
+
+    def point(i: int) -> dict:
+        return {
             "distance_km": float(d[i + 1] / 1000),
             "terrain_m": float(z[i + 1]),
-            # positivo = cuánto sobresale el terreno (con curvatura) por encima de la línea A→B
-            "above_line_m": float(-clearance[i]),
+            "above_line_m": float(-clearance[i]),  # > 0: terrain (with bulge) pokes above the A→B line
+            "fresnel_clearance_ratio": float(ratio[i]),
             "fresnel_radius_m": float(r1[i]),
-        },
+        }
+
+    # One obstruction per contiguous stretch that intrudes into 60 % of the first Fresnel zone.
+    intruding = ratio < FRESNEL_OK
+    edges = np.flatnonzero(np.diff(np.concatenate(([0], intruding.astype(int), [0]))))
+    worst = [int(s + np.argmin(ratio[s:e])) for s, e in zip(edges[::2], edges[1::2])]
+    worst.sort(key=lambda i: ratio[i])
+
+    blocked = bool(clearance.min() <= 0)
+    main = int(np.argmin(clearance if blocked else ratio))
+    return {
+        "line_of_sight": not blocked,
+        "fresnel_min_clearance_ratio": float(ratio.min()),
+        "fresnel_clear": bool(ratio.min() >= FRESNEL_OK),
+        "main_obstruction": point(main),
+        "obstructions": [point(i) for i in worst[:MAX_OBSTRUCTIONS]],
     }
 
 
@@ -54,45 +55,75 @@ def verdict(margin_db: float) -> str:
     return "marginal" if margin_db >= 0 else "unreachable"
 
 
-def link_budget(a, b, preset: str, height_a_m: float, height_b_m: float, samples: int | None = None) -> dict:
-    p = presets().get(preset)
-    if p is None:
-        raise ValueError(f"preset desconocido '{preset}'; opciones: {', '.join(presets())}")
-    if not (0 <= height_a_m <= 3000 and 0 <= height_b_m <= 3000):
-        raise ValueError("las alturas de antena deben estar entre 0 y 3000 m sobre el suelo")
-    prof = terrain.profile(a, b, samples)
-    z, step, f = prof["elevation_m"], prof["step_m"], p["frequency_mhz"]
+def margin_db(loss_db: float, r: dict) -> float:
+    """Link margin over receiver sensitivity for a resolved radio (see radio.resolve)."""
+    rx = r["tx_power_dbm"] + r["antenna_gain_a_dbi"] + r["antenna_gain_b_dbi"] - r["cable_loss_db"] - loss_db
+    return rx - r["sensitivity_dbm"]
+
+
+def evaluate(prof: dict, r: dict, height_a_m: float, height_b_m: float) -> dict:
+    """ITM loss, margin and geometry for an already sampled terrain profile."""
+    z, step, f = prof["elevation_m"], prof["step_m"], r["frequency_mhz"]
     loss = itm.path_loss(z, step, height_a_m, height_b_m, f)
-    geo = geometry(z, step, height_a_m, height_b_m, f)
-    rx_dbm = (
-        p["tx_power_dbm"] + p["antenna_gain_tx_dbi"] + p["antenna_gain_rx_dbi"] - p["cable_loss_db"] - loss["loss_db"]
-    )
-    margin = rx_dbm - p["sensitivity_dbm"]
-    v = verdict(margin)
-    w = geo["main_obstruction"]
-    if geo["line_of_sight"]:
-        why = f"línea de vista libre; Fresnel despejado al {geo['fresnel_min_clearance_ratio']:.0%}"
+    margin = margin_db(loss["loss_db"], r)
+    return {"loss": loss, "margin_db": margin, "verdict": verdict(margin),
+            **geometry(z, step, height_a_m, height_b_m, f)}
+
+
+def _check_height(h: float, name: str) -> None:
+    if not 0 <= h <= 3000:
+        raise ValueError(f"{name} must be between 0 and 3000 m above ground")
+
+
+def link_check(
+    a,
+    b,
+    preset: str | None = None,
+    *,
+    freq_mhz: float | None = None,
+    tx_power_dbm: float | None = None,
+    antenna_gain_a_dbi: float | None = None,
+    antenna_gain_b_dbi: float | None = None,
+    height_a_m: float = 2.0,
+    height_b_m: float = 2.0,
+    samples: int | None = None,
+) -> dict:
+    _check_height(height_a_m, "height_a_m")
+    _check_height(height_b_m, "height_b_m")
+    r = radio.resolve(preset, freq_mhz=freq_mhz, tx_power_dbm=tx_power_dbm,
+                      antenna_gain_a_dbi=antenna_gain_a_dbi, antenna_gain_b_dbi=antenna_gain_b_dbi)
+    prof = terrain.profile(a, b, samples)
+    e = evaluate(prof, r, height_a_m, height_b_m)
+    z = prof["elevation_m"]
+    m = e["main_obstruction"]
+    if e["line_of_sight"]:
+        why = f"clear line of sight; first Fresnel zone {e['fresnel_min_clearance_ratio']:.0%} clear"
     else:
-        why = f"terreno bloquea {w['above_line_m']:.0f} m sobre la línea a {w['distance_km']:.2f} km de A"
+        why = f"terrain blocks the line by {m['above_line_m']:.0f} m at {m['distance_km']:.2f} km from A"
     return {
-        "verdict": v,
-        "summary": f"{v.replace('_', ' ')}: margen {margin:+.1f} dB ({why}).",
-        "preset": preset,
+        "verdict": e["verdict"],
+        "margin_db": e["margin_db"],
+        "summary": f"{e['verdict']}: margin {e['margin_db']:+.1f} dB ({why}).",
         "distance_km": prof["distance_m"] / 1000,
         "elevation_a_m": float(z[0]),
         "elevation_b_m": float(z[-1]),
-        "itm_loss_db": loss["loss_db"],
-        "free_space_loss_db": loss["free_space_db"],
-        "propagation_mode": loss["mode"],
-        "itm_warning": loss["warning"],
-        "received_power_dbm": rx_dbm,
-        "sensitivity_dbm": p["sensitivity_dbm"],
-        "margin_db": margin,
-        **geo,
+        "itm_loss_db": e["loss"]["loss_db"],
+        "free_space_loss_db": e["loss"]["free_space_db"],
+        "propagation_mode": e["loss"]["mode"],
+        "itm_warning": e["loss"]["warning"],
+        "received_power_dbm": e["margin_db"] + r["sensitivity_dbm"],
+        "line_of_sight": e["line_of_sight"],
+        "fresnel_clear": e["fresnel_clear"],
+        "fresnel_min_clearance_ratio": e["fresnel_min_clearance_ratio"],
+        "main_obstruction": m,
+        "obstructions": e["obstructions"],
+        "radio": {k: v for k, v in r.items() if k != "warnings"},
+        "warnings": r["warnings"],
         "assumptions": {
-            "itm": {**itm.DEFAULTS, "frequency_mhz": f},
+            "itm": itm.DEFAULTS,
             "k_factor": K_FACTOR,
             "verdict_thresholds_db": {"reachable": MARGIN_OK_DB, "marginal": 0.0},
+            "heights_m": {"a": height_a_m, "b": height_b_m},
             "profile_points": len(z),
         },
         "attribution": terrain.ATTRIBUTION,

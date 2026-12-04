@@ -21,7 +21,7 @@ async def main() -> int:
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         names = sorted(t.name for t in (await session.list_tools()).tools)
-        assert names == ["elevation_profile", "link_budget"], names
+        assert names == ["elevation_profile", "link_check"], names
 
         prof = await session.call_tool("elevation_profile", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "samples": 50})
         assert not prof.is_error, prof.content
@@ -30,16 +30,16 @@ async def main() -> int:
         print(f"elevation_profile: {p['distance_km']:.2f} km, punto más alto {p['highest_point']['elevation_m']:.0f} m")
 
         res = await session.call_tool(
-            "link_budget",
-            {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "meshtastic_longfast", "height_a_m": 10, "height_b_m": 2},
+            "link_check",
+            {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "meshtastic/ANZ/LONG_FAST", "height_a_m": 10},
         )
         assert not res.is_error, res.content
         r = res.structured_content
         assert r["verdict"] == "reachable", r
-        print(f"link_budget: {r['summary']}")
+        print(f"link_check: {r['summary']}")
 
-        bad = await session.call_tool("link_budget", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "no_existe"})
-        assert bad.is_error and "preset desconocido" in bad.content[0].text, bad.content
+        bad = await session.call_tool("link_check", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "no_such"})
+        assert bad.is_error and "unknown preset" in bad.content[0].text, bad.content
     print("OK")
     return 0
 

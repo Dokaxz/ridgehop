@@ -1,4 +1,4 @@
-"""Servidor MCP de lorascope (stdio)."""
+"""lorascope MCP server (stdio)."""
 
 import logging
 import sys
@@ -9,33 +9,47 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
-from lorascope import link, terrain
+from lorascope import link, radio, terrain
 
 mcp = MCPServer(
     "lorascope",
     instructions=(
-        "Planificación de enlaces LoRa sobre terreno real (Copernicus GLO-30) con el modelo ITM/Longley-Rice. "
-        "Usa link_budget para saber si una radio alcanza de A a B; no estimes alcances de memoria."
+        "LoRa / Meshtastic link planning over real terrain (Copernicus GLO-30) with the ITM / Longley-Rice model. "
+        "Use link_check to know whether a radio reaches from A to B, suggest_repeater when it doesn't, and coverage "
+        "for the area a node covers. Never estimate radio range from memory."
     ),
 )
 
 
 class Point(BaseModel):
-    lat: float = Field(ge=-90, le=90, description="Latitud en grados decimales (WGS84)")
-    lon: float = Field(ge=-180, le=180, description="Longitud en grados decimales (WGS84)")
+    lat: float = Field(ge=-90, le=90, description="Latitude in decimal degrees (WGS84)")
+    lon: float = Field(ge=-180, le=180, description="Longitude in decimal degrees (WGS84)")
+
+
+Preset = Annotated[
+    str | None,
+    Field(description="Radio preset, e.g. meshtastic/US/LONG_FAST, meshtastic/EU_868/MEDIUM_FAST, "
+                      "meshtastic/ANZ/LONG_FAST (Chile, Australia, NZ), lorawan/AU915/DR2, meshcore/firmware_default. "
+                      f"Default: {radio.DEFAULT_PRESET}."),
+]
+Height = Annotated[float, Field(ge=0, le=3000, description="Antenna height above ground (m)")]
+
+
+def _tool_errors(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except ValueError as e:
+        raise ToolError(str(e)) from e
 
 
 @mcp.tool()
 def elevation_profile(
     a: Point,
     b: Point,
-    samples: Annotated[int, Field(ge=3, le=1000, description="Puntos del perfil")] = 100,
+    samples: Annotated[int, Field(ge=3, le=1000, description="Number of profile points")] = 100,
 ) -> dict[str, Any]:
-    """Perfil de elevación del terreno entre A y B: distancia, elevaciones y punto más alto."""
-    try:
-        p = terrain.profile((a.lat, a.lon), (b.lat, b.lon), samples)
-    except ValueError as e:
-        raise ToolError(str(e)) from e
+    """Terrain profile between A and B: distance, elevations and highest point."""
+    p = _tool_errors(terrain.profile, (a.lat, a.lon), (b.lat, b.lon), samples)
     z = p["elevation_m"]
     i = int(np.argmax(z))
     return {
@@ -53,21 +67,25 @@ def elevation_profile(
 
 
 @mcp.tool()
-def link_budget(
+def link_check(
     a: Point,
     b: Point,
-    preset: Annotated[str, Field(description="Preset de radio, p. ej. meshtastic_longfast")] = "meshtastic_longfast",
-    height_a_m: Annotated[float, Field(ge=0, le=3000, description="Altura de la antena A sobre el suelo (m)")] = 2.0,
-    height_b_m: Annotated[float, Field(ge=0, le=3000, description="Altura de la antena B sobre el suelo (m)")] = 2.0,
+    preset: Preset = None,
+    freq_mhz: Annotated[float | None, Field(description="Override the preset frequency (MHz)")] = None,
+    tx_power_dbm: Annotated[float | None, Field(description="Override the preset TX power (dBm)")] = None,
+    antenna_gain_a_dbi: Annotated[float | None, Field(description="Antenna gain at A (dBi); default 2")] = None,
+    antenna_gain_b_dbi: Annotated[float | None, Field(description="Antenna gain at B (dBi); default 2")] = None,
+    height_a_m: Height = 2.0,
+    height_b_m: Height = 2.0,
 ) -> dict[str, Any]:
-    """¿Alcanza la radio de A a B? Pérdida ITM, potencia recibida, margen, despeje de Fresnel,
-    obstrucción principal y veredicto (reachable / marginal / unreachable).
-
-    Presets: meshtastic_longfast, meshtastic_mediumfast, meshcore_default, lorawan_au915_sf10."""
-    try:
-        return link.link_budget((a.lat, a.lon), (b.lat, b.lon), preset, height_a_m, height_b_m)
-    except ValueError as e:
-        raise ToolError(str(e)) from e
+    """Will a LoRa radio at A reach B? ITM path loss over real terrain, received power, margin over sensitivity,
+    first Fresnel zone clearance, obstructions and a verdict: reachable (margin >= 10 dB), marginal (0-10 dB)
+    or unreachable. The preset gives defaults; explicit parameters override them."""
+    return _tool_errors(
+        link.link_check, (a.lat, a.lon), (b.lat, b.lon), preset, freq_mhz=freq_mhz, tx_power_dbm=tx_power_dbm,
+        antenna_gain_a_dbi=antenna_gain_a_dbi, antenna_gain_b_dbi=antenna_gain_b_dbi, height_a_m=height_a_m,
+        height_b_m=height_b_m,
+    )
 
 
 def main() -> None:

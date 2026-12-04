@@ -1,67 +1,122 @@
-# Presets de radio para link_budget. Cada valor lleva su fuente.
-# Lo que no tiene fuente verificada queda marcado con TODO; no se inventa.
+# Radio presets. Every value cites its source; anything without a verified source is marked TODO.
 #
-# Fuentes:
-#   [MT-REGION]  Meshtastic, región por país: Chile -> ANZ
-#                https://github.com/meshtastic/meshtastic/blob/master/docs/configuration/region-by-country.mdx
-#   [MT-FW]      Firmware Meshtastic (rama develop), src/mesh/RadioInterface.cpp:
-#                RDEF(ANZ, 915.0f, 928.0f, 100, 30, ...) -> 915-928 MHz, límite 30 dBm
-#   [MT-PRESETS] Meshtastic, tabla de presets (SF/BW/CR y link budget con 22 dBm TX y antenas de 0 dBi)
-#                https://github.com/meshtastic/meshtastic/blob/master/docs/about/overview/radio-settings.mdx
-#   [SP]         Meshtastic Site Planner, parameters.md (pérdida de cable 2 dB) y
-#                src/deviceProfiles.ts (Heltec V3: 21 dBm, antena de stock 2 dBi)
-#                https://github.com/meshtastic/meshtastic-site-planner
-#   [MC-FW]      MeshCore, examples/companion_radio/MyMesh.h (LORA_FREQ 915.0, BW 250, SF 10, CR 5, TX 20)
-#                https://github.com/meshcore-dev/MeshCore
-#   [MC-API]     MeshCore, presets regionales https://api.meshcore.nz/api/v1/config (sin preset para Chile)
-#   [TTN-FP]     TTN, plan de frecuencias AU_915_928_FSB_2, country-codes incluye "cl";
-#                uplinks 916.8-918.2 MHz
-#                https://github.com/TheThingsNetwork/lorawan-frequency-plans
+# Preset names:
+#   meshtastic/<REGION>/<MODEM_PRESET>   e.g. meshtastic/US/LONG_FAST, meshtastic/ANZ/MEDIUM_FAST
+#   lorawan/<REGION>/<DR>                e.g. lorawan/AU915/DR2
+#   meshcore/<NAME>                      e.g. meshcore/firmware_default
+#
+# Sources:
+#   [MT-FW-REGION] meshtastic/firmware, src/mesh/RadioInterface.cpp, regions[] (RDEF: freq_start, freq_end,
+#                  duty_cycle, power_limit, ..., wide_lora). Read at commit 0ec06605 (2026-12-03).
+#   [MT-FW-MODEM]  meshtastic/firmware, src/mesh/MeshRadio.h, modemPresetToParams() (bw, sf, cr; wide-LoRa bw
+#                  for 2.4 GHz). VERY_LONG_SLOW is in the protobuf enum but has no case there (it falls back to
+#                  LONG_FAST), so it is not listed.
+#   [MT-FW-POWER]  meshtastic/firmware, src/mesh/RadioInterface.cpp: tx_power=0 means the region power_limit;
+#                  src/mesh/SX126xInterface.cpp: SX126X_MAX_POWER 22 (dBm). Default TX = min(power_limit, 22).
+#   [MT-DOCS-LB]   meshtastic/meshtastic docs/about/overview/radio-settings.mdx, preset table "Link Budget"
+#                  (22 dBm TX, 0 dBi antennas, from the Semtech LoRa calculator).
+#   [SEMTECH-SNR]  Semtech SX1276/77/78/79 datasheet: minimum demodulation SNR per spreading factor.
+#   [SENS]         sensitivity = -174 + 10*log10(BW_Hz) + noise_figure + snr_limit(SF). With noise_figure = 6.5 dB
+#                  this reproduces all nine rows of [MT-DOCS-LB] exactly (tests/test_radio.py).
+#   [SP]           meshtastic/meshtastic-site-planner: parameters.md (2 dB cable loss) and
+#                  src/deviceProfiles.ts (stock antennas ~2 dBi).
+#   [TTS-AU915]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/au_915_928.go: DR0..DR6 (SF/BW, CR 4/5),
+#                  MaxEIRP 30 dBm.
+#   [TTN-FP]       TheThingsNetwork/lorawan-frequency-plans, AU_915_928_FSB_2 ("used by TTN"; country-codes
+#                  include cl, ar, br, ...): uplinks 916.8-918.2 MHz.
+#   [MC-FW]        meshcore-dev/MeshCore, examples/companion_radio/MyMesh.h: LORA_FREQ 915.0, LORA_BW 250,
+#                  LORA_SF 10, LORA_CR 5, LORA_TX_POWER 20.
 
-meshtastic_longfast:
-  name: Meshtastic LongFast (ANZ, Chile)
-  frequency_mhz: 915.0        # [MT-REGION][MT-FW] borde inferior de ANZ. TODO: el slot real depende del hash del canal (±13 MHz cambia ITM en <0.2 dB)
-  spreading_factor: 11        # [MT-PRESETS]
-  bandwidth_khz: 250          # [MT-PRESETS]
-  coding_rate: "4/5"          # [MT-PRESETS]
-  tx_power_dbm: 22            # [MT-PRESETS] potencia supuesta en la tabla; [MT-FW] el límite de ANZ es 30 dBm
-  antenna_gain_tx_dbi: 2      # [SP] antena de stock
-  antenna_gain_rx_dbi: 2      # [SP] antena de stock
-  cable_loss_db: 2            # [SP] supuesto por defecto del Site Planner
-  sensitivity_dbm: -131       # [MT-PRESETS] 22 dBm - 153 dB de link budget
+defaults:
+  antenna_gain_dbi: 2.0      # [SP] stock antenna, both ends
+  cable_loss_db: 2.0         # [SP] total cable/connector loss
+  radio_max_power_dbm: 22    # [MT-FW-POWER] SX126x
+  noise_figure_db: 6.5       # [SENS]
 
-meshtastic_mediumfast:
-  name: Meshtastic MediumFast (ANZ, Chile)
-  frequency_mhz: 915.0        # [MT-REGION][MT-FW] ver TODO de LongFast
-  spreading_factor: 9         # [MT-PRESETS]
-  bandwidth_khz: 250          # [MT-PRESETS]
-  coding_rate: "4/5"          # [MT-PRESETS]
-  tx_power_dbm: 22            # [MT-PRESETS]
-  antenna_gain_tx_dbi: 2      # [SP]
-  antenna_gain_rx_dbi: 2      # [SP]
-  cable_loss_db: 2            # [SP]
-  sensitivity_dbm: -126       # [MT-PRESETS] 22 dBm - 148 dB de link budget
+snr_limit_db:                # [SEMTECH-SNR]
+  6: -5.0
+  7: -7.5
+  8: -10.0
+  9: -12.5
+  10: -15.0
+  11: -17.5
+  12: -20.0
 
-meshcore_default:
-  name: MeshCore, default del firmware (915 MHz)
-  frequency_mhz: 915.0        # [MC-FW] TODO: [MC-API] no tiene preset para Chile; confirmar con la comunidad MeshChile
-  spreading_factor: 10        # [MC-FW]
-  bandwidth_khz: 250          # [MC-FW]
-  coding_rate: "4/5"          # [MC-FW] LORA_CR 5
-  tx_power_dbm: 20            # [MC-FW]
-  antenna_gain_tx_dbi: 2      # [SP] misma clase de antena de stock
-  antenna_gain_rx_dbi: 2      # [SP]
-  cable_loss_db: 2            # [SP]
-  sensitivity_dbm: -128.5     # [MT-PRESETS] misma modulación que MediumSlow (SF10/250): 22 dBm - 150.5 dB
+meshtastic:
+  regions:                   # [MT-FW-REGION] start/end MHz, max power dBm, wide_lora
+    US:         {freq_start_mhz: 902.0,   freq_end_mhz: 928.0,   power_limit_dbm: 30}
+    EU_433:     {freq_start_mhz: 433.0,   freq_end_mhz: 434.0,   power_limit_dbm: 10}
+    EU_868:     {freq_start_mhz: 869.4,   freq_end_mhz: 869.65,  power_limit_dbm: 27}
+    EU_866:     {freq_start_mhz: 865.6,   freq_end_mhz: 867.6,   power_limit_dbm: 27}
+    EU_N_868:   {freq_start_mhz: 869.4,   freq_end_mhz: 869.65,  power_limit_dbm: 27}
+    CN:         {freq_start_mhz: 470.0,   freq_end_mhz: 510.0,   power_limit_dbm: 19}
+    JP:         {freq_start_mhz: 920.5,   freq_end_mhz: 923.5,   power_limit_dbm: 13}
+    ANZ:        {freq_start_mhz: 915.0,   freq_end_mhz: 928.0,   power_limit_dbm: 30}
+    ANZ_433:    {freq_start_mhz: 433.05,  freq_end_mhz: 434.79,  power_limit_dbm: 14}
+    RU:         {freq_start_mhz: 868.7,   freq_end_mhz: 869.2,   power_limit_dbm: 20}
+    KR:         {freq_start_mhz: 920.0,   freq_end_mhz: 923.0,   power_limit_dbm: 23}
+    TW:         {freq_start_mhz: 920.0,   freq_end_mhz: 925.0,   power_limit_dbm: 27}
+    IN:         {freq_start_mhz: 865.0,   freq_end_mhz: 867.0,   power_limit_dbm: 30}
+    NZ_865:     {freq_start_mhz: 864.0,   freq_end_mhz: 868.0,   power_limit_dbm: 36}
+    TH:         {freq_start_mhz: 920.0,   freq_end_mhz: 925.0,   power_limit_dbm: 27}
+    UA_433:     {freq_start_mhz: 433.0,   freq_end_mhz: 434.7,   power_limit_dbm: 10}
+    MY_433:     {freq_start_mhz: 433.0,   freq_end_mhz: 435.0,   power_limit_dbm: 20}
+    MY_919:     {freq_start_mhz: 919.0,   freq_end_mhz: 924.0,   power_limit_dbm: 27}
+    SG_923:     {freq_start_mhz: 917.0,   freq_end_mhz: 925.0,   power_limit_dbm: 20}
+    PH_433:     {freq_start_mhz: 433.0,   freq_end_mhz: 434.7,   power_limit_dbm: 10}
+    PH_868:     {freq_start_mhz: 868.0,   freq_end_mhz: 869.4,   power_limit_dbm: 14}
+    PH_915:     {freq_start_mhz: 915.0,   freq_end_mhz: 918.0,   power_limit_dbm: 24}
+    KZ_433:     {freq_start_mhz: 433.075, freq_end_mhz: 434.775, power_limit_dbm: 10}
+    KZ_863:     {freq_start_mhz: 863.0,   freq_end_mhz: 868.0,   power_limit_dbm: 30}
+    NP_865:     {freq_start_mhz: 865.0,   freq_end_mhz: 868.0,   power_limit_dbm: 30}
+    BR_902:     {freq_start_mhz: 902.0,   freq_end_mhz: 907.5,   power_limit_dbm: 30}
+    ITU1_2M:    {freq_start_mhz: 144.0,   freq_end_mhz: 146.0,   power_limit_dbm: 30}
+    ITU2_2M:    {freq_start_mhz: 144.0,   freq_end_mhz: 148.0,   power_limit_dbm: 30}
+    ITU3_2M:    {freq_start_mhz: 144.0,   freq_end_mhz: 148.0,   power_limit_dbm: 30}
+    ITU2_125CM: {freq_start_mhz: 220.0,   freq_end_mhz: 225.0,   power_limit_dbm: 30}
+    ITU1_70CM:  {freq_start_mhz: 430.0,   freq_end_mhz: 440.0,   power_limit_dbm: 30}
+    ITU2_70CM:  {freq_start_mhz: 420.0,   freq_end_mhz: 450.0,   power_limit_dbm: 30}
+    ITU3_70CM:  {freq_start_mhz: 430.0,   freq_end_mhz: 450.0,   power_limit_dbm: 30}
+    LORA_24:    {freq_start_mhz: 2400.0,  freq_end_mhz: 2483.5,  power_limit_dbm: 10, wide_lora: true}
+  # The exact channel frequency depends on Meshtastic's channel-name hash; lorascope uses the band centre
+  # (a 26 MHz shift changes ITM loss by <0.3 dB at 915 MHz). Override with freq_mhz if you know your slot.
 
-lorawan_au915_sf10:
-  name: LoRaWAN AU915 FSB2 (TTN Chile), SF10/125 kHz
-  frequency_mhz: 917.5        # [TTN-FP] centro del sub-band 2 (916.8-918.2 MHz)
-  spreading_factor: 10        # TODO: DR2 = SF10/125 kHz según LoRaWAN Regional Parameters (RP002); citar la tabla exacta
-  bandwidth_khz: 125          # TODO: idem
-  coding_rate: "4/5"          # TODO: sin fuente verificada (es el CR estándar de LoRaWAN)
-  tx_power_dbm: 20            # TODO: depende del nodo; sin fuente verificada
-  antenna_gain_tx_dbi: 2      # TODO: sin fuente verificada
-  antenna_gain_rx_dbi: 3      # TODO: antena de gateway, sin fuente verificada
-  cable_loss_db: 2            # [SP] mismo supuesto
-  sensitivity_dbm: -132       # TODO: valor típico del datasheet SX1276 (SF10/125 kHz); verificar contra el PDF de Semtech
+  modem_presets:             # [MT-FW-MODEM] bw_khz / bw_wide_khz (LORA_24), sf, cr (4/x)
+    SHORT_TURBO:   {sf: 7,  bw_khz: 500,  bw_wide_khz: 1625,   cr: 5}
+    SHORT_FAST:    {sf: 7,  bw_khz: 250,  bw_wide_khz: 812.5,  cr: 5}
+    SHORT_SLOW:    {sf: 8,  bw_khz: 250,  bw_wide_khz: 812.5,  cr: 5}
+    MEDIUM_TURBO:  {sf: 9,  bw_khz: 500,  bw_wide_khz: 1625,   cr: 5}
+    MEDIUM_FAST:   {sf: 9,  bw_khz: 250,  bw_wide_khz: 812.5,  cr: 5}
+    MEDIUM_SLOW:   {sf: 10, bw_khz: 250,  bw_wide_khz: 812.5,  cr: 5}
+    LONG_TURBO:    {sf: 11, bw_khz: 500,  bw_wide_khz: 1625,   cr: 8}
+    LONG_FAST:     {sf: 11, bw_khz: 250,  bw_wide_khz: 812.5,  cr: 5}
+    LONG_MODERATE: {sf: 11, bw_khz: 125,  bw_wide_khz: 406.25, cr: 8}
+    LONG_SLOW:     {sf: 12, bw_khz: 125,  bw_wide_khz: 406.25, cr: 8}
+    LITE_FAST:     {sf: 9,  bw_khz: 125,  cr: 5}
+    LITE_SLOW:     {sf: 10, bw_khz: 125,  cr: 5}
+    NARROW_FAST:   {sf: 7,  bw_khz: 62.5, cr: 6}
+    NARROW_SLOW:   {sf: 8,  bw_khz: 62.5, cr: 6}
+    TINY_FAST:     {sf: 7,  bw_khz: 15.6, cr: 5}
+    TINY_SLOW:     {sf: 8,  bw_khz: 15.6, cr: 6}
+
+lorawan:
+  regions:
+    AU915:
+      frequency_mhz: 917.5     # [TTN-FP] centre of FSB2 uplinks (916.8-918.2 MHz)
+      max_eirp_dbm: 30         # [TTS-AU915]
+      data_rates:              # [TTS-AU915]
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
+        DR6: {sf: 8,  bw_khz: 500}
+  # Other regions: issue #22.
+
+meshcore:
+  firmware_default:
+    frequency_mhz: 915.0       # [MC-FW] no official Chile preset yet (issue #21)
+    sf: 10                     # [MC-FW]
+    bw_khz: 250                # [MC-FW]
+    tx_power_dbm: 20           # [MC-FW]
