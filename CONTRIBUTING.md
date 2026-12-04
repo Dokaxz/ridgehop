@@ -1,51 +1,98 @@
 # Contributing to ridgehop
 
-Thanks for helping! ridgehop is small on purpose: an MCP server that answers "will this LoRa link reach?" with real
-terrain and a real propagation model. Contributions that make those answers more correct, better sourced or easier
-to use are the most welcome.
+Thanks for helping! ridgehop answers "will this LoRa link reach, and if not, where do I hop?" with real terrain and
+a real propagation model. Code, docs, translations, presets and **field measurements** all count, and every kind of
+contribution goes in the contributors table in the README.
 
-## Good places to start
+## From zero to your first PR (~15 minutes)
 
-- Issues labeled [`good first issue`](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): each
-  one says where in the code to start.
-- [`help wanted`](https://github.com/Joaquincuevas/ridgehop/labels/help%20wanted): bigger pieces (multi-hop,
-  clutter, calibration with real measurements).
-- **Real-world measurements.** If you have two nodes with known positions and heights and their SNR/RSSI, open an
-  issue with the numbers. Calibration data is the most valuable thing you can give this project.
+1. **Pick an issue.** Browse [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
+   Each one lists the files to touch, acceptance criteria and a hint. Comment *"I'd like to take this"* and it's
+   yours. No need to wait for an answer to start.
+2. **Get a dev environment.** Pick one:
+   - **Codespaces / devcontainer (nothing to install):**
+     [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
+     The container installs [uv](https://docs.astral.sh/uv/) and the dependencies, then runs the offline tests.
+   - **Local:** install uv, then
+     ```bash
+     git clone https://github.com/<you>/ridgehop && cd ridgehop   # your fork
+     uv sync
+     ```
+3. **Run the tests: one command.**
+   ```bash
+   uv run pytest -m "not network"   # ~2 s, no downloads
+   uv run pytest                    # everything; the first run downloads ~80 MB of terrain to ~/.cache/ridgehop
+   ```
+4. **Make the change** on a branch (`git switch -c fix/short-name`), add or adjust a test, then:
+   ```bash
+   uv run ruff check . && uv run ruff format .
+   uv run python scripts/smoke_stdio.py   # if a tool's inputs/outputs changed: runs the real MCP server over stdio
+   ```
+5. **Open the PR.** Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`,
+   `test:`) and write `Closes #N` in the description. CI runs ruff, pytest on Python 3.10–3.13 and the stdio smoke
+   test. You'll get a review within 48 hours.
 
-## Setup
+Stuck? Ask in the issue or in [Discussions → Q&A](https://github.com/Joaquincuevas/ridgehop/discussions/categories/q-a).
+Questions are contributions too.
 
-```bash
-git clone https://github.com/Joaquincuevas/ridgehop && cd ridgehop
-uv sync
-uv run pytest                     # first run downloads ~80 MB of Copernicus terrain to ~/.cache/ridgehop
-uv run pytest -m "not network"    # offline subset
-uv run ruff check . && uv run ruff format --check .
-uv run python scripts/smoke_stdio.py   # starts the server with uvx and calls every tool over stdio
+## Architecture in one page
+
 ```
+MCP client (Claude, Cursor, …)
+        │ JSON-RPC over stdio
+        ▼
+server.py ── 4 tools: elevation_profile · link_check · suggest_repeater · coverage
+   │           (pydantic-validated inputs; ValueError → readable ToolError)
+   ├── link.py       link_check(): profile → ITM loss → margin → verdict; geometry(): line of sight + Fresnel
+   ├── repeater.py   suggest_repeater(): grid of high points around A–B, 1 repeater or a chain (widest-path search)
+   └── coverage.py   coverage(): radial ITM sweep → margin grid → GeoJSON bands + optional PNG (stdlib zlib)
+            │
+            ├── radio.py + presets.yaml   preset name + overrides → frequency, TX power, gains, sensitivity
+            ├── terrain.py                Copernicus GLO-30 tiles from AWS (cached in ~/.cache/ridgehop), bilinear
+            │                             sampling, great-circle profiles
+            └── itm.py                    Longley-Rice / ITM point-to-point (itmlogic), with SPLAT!'s conventions
+```
+
+- **Everything is a pure function of (terrain, radio, geometry).** No global state besides the tile cache, so most
+  features can be tested with a synthetic profile and no network (see `tests/test_link.py` and the `flat_terrain`
+  fixture in `tests/test_coverage.py`).
+- **Presets are data.** Adding a region or modem preset means editing `presets.yaml`, citing the source, and adding a
+  line to `tests/test_radio.py`.
+- **The model is validated, not assumed.** `tests/reference/` compiles SPLAT! (the Meshtastic Site Planner engine) and
+  NTIA's reference ITM locally and stores their results; `tests/test_itm.py` and `tests/test_accuracy.py` keep
+  ridgehop within tolerance of both. See [docs/accuracy.md](docs/accuracy.md).
+- **Tool outputs are read by an agent.** Keep them compact and put big data (GeoJSON, PNG) in files.
+
+| You want to… | Start in |
+|---|---|
+| add a region / modem / LoRaWAN data rate | `src/ridgehop/presets.yaml`, `tests/test_radio.py` |
+| change what a tool returns or accepts | `src/ridgehop/server.py` + the module it calls, `scripts/smoke_stdio.py` |
+| improve repeater search | `src/ridgehop/repeater.py`, `tests/test_repeater.py` |
+| new output format (KML, Site Planner link…) | `src/ridgehop/coverage.py` / `link.py` |
+| terrain sources or caching | `src/ridgehop/terrain.py`, `tests/test_terrain.py` |
+| docs, translations, examples | `README*.md`, `docs/` |
+
+## Not a coder? Very welcome
+
+- **Field reports.** Two nodes, known positions and antenna heights, and whether they talk (SNR/RSSI if you have it).
+  Open an issue with the `field-data` label. This is the most valuable thing for calibrating ridgehop.
+- **Translations** of the README (Spanish exists; Portuguese and German are open issues).
+- **Preset checks.** Is your region right? Every value in `presets.yaml` cites a source you can verify.
 
 ## Ground rules
 
-- **Cite your sources.** Every radio value in `src/ridgehop/presets.yaml` names where it comes from (firmware file,
-  official docs, regional parameters). If you can't find a source, mark it `TODO` instead of guessing.
-- **Don't break the model validation.** `tests/test_itm.py` compares ridgehop against SPLAT! (the Meshtastic Site
-  Planner engine) and the NTIA reference. If you touch `itm.py`, regenerate the reference with
+- **Cite your sources.** Every radio value in `presets.yaml` names where it comes from. If you can't find a source, mark
+  it `TODO` instead of guessing.
+- **Don't break the model validation.** If you touch `itm.py`, regenerate the references with
   `uv run python tests/reference/make_reference.py` (needs git and a C++ compiler) and explain any change.
-- **Tests that download terrain** must be marked `@pytest.mark.network`.
+- Tests that download terrain are marked `@pytest.mark.network`.
 - **Never write to stdout** from library code: the MCP server talks JSON-RPC over stdio. Log to stderr.
 - **No GPL code in the package.** SPLAT! is only compiled locally by the reference script.
-- Keep tool outputs compact: an agent reads them, and big payloads cost tokens (large data goes to files).
 
-## Pull requests
+## Recognition
 
-1. Open (or comment on) an issue first for anything non-trivial.
-2. Use a branch, keep commits focused, and use [Conventional Commits](https://www.conventionalcommits.org/)
-   (`feat:`, `fix:`, `docs:`, `test:`, `ci:`). Reference the issue with `Closes #N`.
-3. CI must be green: ruff, pytest on Python 3.10–3.13 and the stdio smoke test.
-
-## Reporting bugs
-
-Use the bug template and include the tool call (points, preset, heights) and the output. For a wrong prediction,
-include what you measured in the field: it is the most useful bug report there is.
+Every merged contribution (code, docs, translations, data, bug reports with a reproduction) gets you in the
+[contributors table](README.md#contributors) via [all-contributors](https://allcontributors.org). Release notes thank
+every contributor by name.
 
 By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).

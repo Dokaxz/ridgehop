@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes are listed here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[SemVer](https://semver.org/). Every release names the people who contributed to it.
+
+## [Unreleased]
+
+### Added
+- Contributor setup: devcontainer / Codespaces, CONTRIBUTING with an architecture page, ROADMAP, a welcome workflow
+  for first issues and PRs, all-contributors table, triage and maintenance guides.
+
+## [0.1.0] (not yet tagged)
+
+First public release.
+
+### Added
+- MCP tools: `link_check` (verdict, margin, Fresnel clearance, obstructions; the preset gives defaults and explicit
+  parameters override them), `suggest_repeater` (best single repeater, or a chain of repeaters when one isn't enough),
+  `coverage` (radial ITM sweep → GeoJSON bands + optional PNG) and `elevation_profile`.
+- Presets for every Meshtastic region and modem preset (from the firmware), LoRaWAN AU915 DR0–DR6 and the MeshCore
+  firmware default, each value with its source.
+- Copernicus GLO-30 terrain with a local tile cache; ITM via itmlogic with SPLAT!'s conventions.
+- Validation: within 0.01 dB of SPLAT! and NTIA on Santiago profiles, and all three documented Meshtastic ground
+  range records predicted as viable ([docs/accuracy.md](docs/accuracy.md)).
+- PyPI Trusted Publishing and MCP registry release workflow; Glama/Smithery metadata and Dockerfile.
+
+### Contributors
+@Joaquincuevas
+
+[Unreleased]: https://github.com/Joaquincuevas/ridgehop/compare/main...HEAD
+[0.1.0]: https://github.com/Joaquincuevas/ridgehop/commits/main
