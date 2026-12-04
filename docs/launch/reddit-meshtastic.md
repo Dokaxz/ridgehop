@@ -29,9 +29,14 @@ What the agent can do:
 - `suggest_repeater`: when the link fails, search hilltops around the path and rank them by the weaker hop.
 - `coverage`: radial sweep around a node → area per margin band as GeoJSON + PNG overlay (10 km in ~1 s).
 
+Demo (real Claude Code session): https://github.com/Joaquincuevas/ridgehop#readme
+
 Real example from Santiago, Chile: a node in Providencia to Lo Barnechea at 2 m is **unreachable, −20 dB** (a ridge
 sticks out 157 m above the line at 8.95 km). `suggest_repeater` finds a site at 1,314 m where **both hops have
 +44 dB**.
+
+I also checked it against the three ground-to-ground records on Meshtastic's official Range Tests page (331, 254 and
+166 km): it matches SPLAT! within 0.21 dB on each, and all three come out viable, as they were in the field.
 
 It's free, MIT, runs on your machine and needs no API keys:
 https://github.com/Joaquincuevas/ridgehop

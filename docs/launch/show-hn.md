@@ -28,6 +28,11 @@ Tools: link_check (verdict, margin, Fresnel clearance, obstructions), suggest_re
 path, ranked by the weaker hop) and coverage (radial ITM sweep → GeoJSON + PNG; 10 km in about a second because ITM
 calls take ~0.1 ms).
 
+I also ran the three ground-to-ground records from Meshtastic's official Range Tests page (331, 254, 166 km): all
+three predicted viable (two "marginal" at +4 to +6 dB, as you'd expect for records), ≤0.21 dB from SPLAT!. Doing it
+taught me the main practical lesson: snapping an endpoint ~60 m off the summit turned +5.7 dB into −52 dB, so
+antenna coordinates matter more than the model (docs/accuracy.md).
+
 Example: Providencia → Lo Barnechea in Santiago is unreachable at −20 dB because a ridge sits 157 m above the line;
 the suggested repeater at 1,314 m gives +44 dB on both hops.
 
@@ -35,7 +40,7 @@ Limitations: 30 m surface model (no per-building or foliage loss), one repeater 
 threshold isn't calibrated against field data yet. That's the thing I'd most like help with: if you have range tests
 with positions, heights and SNR, I'd love to compare.
 
-MIT, runs locally, no API keys.
+There's a 20-second GIF of a real Claude Code session in the README. MIT, runs locally, no API keys.
 ```
 
 Notes: post on a weekday morning US Eastern; answer every technical question; don't ask for upvotes anywhere.
