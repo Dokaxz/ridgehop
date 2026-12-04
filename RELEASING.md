@@ -1,7 +1,7 @@
 # Releasing
 
 Releases go to PyPI through **Trusted Publishing** (OIDC), so the repo holds no PyPI token. Pushing a `v*` tag runs
-[`.github/workflows/release.yml`](.github/workflows/release.yml): build → publish to PyPI → GitHub release.
+[`.github/workflows/release.yml`](.github/workflows/release.yml): build → publish to PyPI → publish to the MCP registry → GitHub release.
 
 ## One-time setup (maintainer, on pypi.org)
 
@@ -41,7 +41,7 @@ Then check:
 uvx lorascope@latest --help 2>/dev/null; uv run python scripts/smoke_stdio.py --from lorascope
 ```
 
-## After the first PyPI release
+## MCP registry
 
-- Update `server.json` (`version`, `packages[0].version`) and publish it to the official MCP registry; see
-  [`docs/registries.md`](docs/registries.md).
+The `mcp-registry` job sets the tag version in `server.json` and publishes to the official MCP registry with GitHub
+OIDC, after PyPI. Glama and Smithery are one-time manual steps: see [`docs/registries.md`](docs/registries.md).

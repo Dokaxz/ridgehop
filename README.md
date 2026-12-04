@@ -1,5 +1,7 @@
 # lorascope
 
+<!-- mcp-name: io.github.Joaquincuevas/lorascope -->
+
 [![CI](https://github.com/Joaquincuevas/lorascope/actions/workflows/ci.yml/badge.svg)](https://github.com/Joaquincuevas/lorascope/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/lorascope)](https://pypi.org/project/lorascope/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
