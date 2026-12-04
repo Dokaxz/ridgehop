@@ -6,7 +6,7 @@ body:
     id: problem
     attributes:
       label: Problem
-      description: What are you trying to plan or answer, and why can't lorascope do it today?
+      description: What are you trying to plan or answer, and why can't ridgehop do it today?
     validations:
       required: true
   - type: textarea

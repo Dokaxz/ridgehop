@@ -1,7 +1,7 @@
-"""Smoke test: start `uvx --from <repo> lorascope` and call every tool over stdio.
+"""Smoke test: start `uvx --from <repo> ridgehop` and call every tool over stdio.
 
 Usage:  uv run python scripts/smoke_stdio.py [--from SPEC]
-Exits 0 when every tool answers as expected. SPEC defaults to this checkout; pass e.g. `lorascope` to test the
+Exits 0 when every tool answers as expected. SPEC defaults to this checkout; pass e.g. `ridgehop` to test the
 published package.
 """
 
@@ -28,7 +28,7 @@ async def call(session: ClientSession, tool: str, args: dict) -> dict:
 
 
 async def main(spec: str) -> int:
-    server = StdioServerParameters(command="uvx", args=["--from", spec, "lorascope"])
+    server = StdioServerParameters(command="uvx", args=["--from", spec, "ridgehop"])
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         names = sorted(t.name for t in (await session.list_tools()).tools)

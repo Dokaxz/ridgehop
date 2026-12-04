@@ -5,10 +5,10 @@ Keep it short; link the repo.
 
 ## Forum post
 
-**Title:** `lorascope: ask your AI agent whether a link will reach (real terrain + ITM, all Meshtastic presets)`
+**Title:** `ridgehop: ask your AI agent whether a link will reach (real terrain + ITM, all Meshtastic presets)`
 
 ```markdown
-Hi all! I've built lorascope, an open-source MCP server (MIT) that lets Claude and other AI agents answer link
+Hi all! I've built ridgehop, an open-source MCP server (MIT) that lets Claude and other AI agents answer link
 questions with terrain and the ITM model instead of guessing ranges.
 
 - Same ITM model as the Site Planner (SPLAT!); I validated it against SPLAT! and NTIA's reference code, within
@@ -21,7 +21,7 @@ questions with terrain and the ITM model instead of guessing ranges.
 It's not meant to replace the Site Planner: it's for asking mid-conversation, e.g. "which of these three rooftops
 should host the router?".
 
-Repo: https://github.com/Joaquincuevas/lorascope
+Repo: https://github.com/Joaquincuevas/ridgehop
 
 I'm looking for range-test data (positions, heights, SNR) to calibrate it, and for corrections to the region and
 preset values if I missed something. I've contributed to Meshtastic before, and I'm happy to upstream anything
@@ -31,6 +31,6 @@ useful (e.g. a Site Planner permalink export, issue #20).
 ## Discord (short)
 
 ```
-Built an open-source MCP server so Claude/agents can check Meshtastic links over real terrain (ITM, same model as the Site Planner, validated vs SPLAT! within 0.01 dB). link_check · suggest_repeater · coverage, every region/modem preset from the firmware. MIT, local, no keys → https://github.com/Joaquincuevas/lorascope
+Built an open-source MCP server so Claude/agents can check Meshtastic links over real terrain (ITM, same model as the Site Planner, validated vs SPLAT! within 0.01 dB). link_check · suggest_repeater · coverage, every region/modem preset from the firmware. MIT, local, no keys → https://github.com/Joaquincuevas/ridgehop
 Looking for range-test data (positions + heights + SNR) to calibrate it 🙏
 ```

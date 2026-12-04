@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from lorascope import link, radio
+from ridgehop import link, radio
 
 SAN_CRISTOBAL = (-33.4253, -70.6331)  # summit, Virgin statue
 MANQUEHUE = (-33.35082, -70.58222)  # summit in GLO-30

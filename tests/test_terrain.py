@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from lorascope import terrain
+from ridgehop import terrain
 
 
 def test_tile_name():

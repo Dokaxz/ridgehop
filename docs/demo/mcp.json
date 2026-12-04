@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "lorascope": {
+    "ridgehop": {
       "command": "uvx",
-      "args": ["--from", ".", "lorascope"]
+      "args": ["--from", ".", "ridgehop"]
     }
   }
 }

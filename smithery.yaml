@@ -6,4 +6,4 @@ startCommand:
     type: object
     properties: {}
   commandFunction: |-
-    (config) => ({ command: 'lorascope', args: [] })
+    (config) => ({ command: 'ridgehop', args: [] })

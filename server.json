@@ -1,25 +1,25 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.Joaquincuevas/lorascope",
-  "title": "lorascope",
-  "description": "Will your LoRa/Meshtastic link reach? Real terrain + ITM: link checks, repeater sites, coverage.",
+  "name": "io.github.Joaquincuevas/ridgehop",
+  "title": "ridgehop",
+  "description": "Will your LoRa link reach? If not, where to hop. Real terrain + ITM for Meshtastic/LoRa agents.",
   "repository": {
-    "url": "https://github.com/Joaquincuevas/lorascope",
+    "url": "https://github.com/Joaquincuevas/ridgehop",
     "source": "github"
   },
   "version": "0.1.0",
   "packages": [
     {
       "registryType": "pypi",
-      "identifier": "lorascope",
+      "identifier": "ridgehop",
       "version": "0.1.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
-          "name": "LORASCOPE_CACHE",
-          "description": "Directory for cached terrain tiles and coverage outputs (default ~/.cache/lorascope)",
+          "name": "RIDGEHOP_CACHE",
+          "description": "Directory for cached terrain tiles and coverage outputs (default ~/.cache/ridgehop)",
           "isRequired": false
         }
       ]

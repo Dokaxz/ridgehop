@@ -3,10 +3,10 @@
 **Title** (≤ 80 chars):
 
 ```
-Show HN: Lorascope – ask your AI agent if your LoRa radio link will reach
+Show HN: Ridgehop – ask your AI agent if your LoRa radio link will reach
 ```
 
-**URL:** https://github.com/Joaquincuevas/lorascope
+**URL:** https://github.com/Joaquincuevas/ridgehop
 
 **First comment** (post it right after submitting):
 

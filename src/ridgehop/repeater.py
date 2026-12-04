@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from lorascope import link, radio, terrain
+from ridgehop import link, radio, terrain
 
 GRID_POINTS = 70  # per side of the search box
 MAX_CANDIDATES = 60
