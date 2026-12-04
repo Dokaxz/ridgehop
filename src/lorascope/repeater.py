@@ -101,33 +101,44 @@ def suggest_repeater(
         h1 = _hop(a, (lat, lon), r, height_a_m, repeater_height_m)
         h2 = _hop((lat, lon), b, r, repeater_height_m, height_b_m)
         worst = min(h1["margin_db"], h2["margin_db"])
-        sites.append({
-            "lat": lat,
-            "lon": lon,
-            "elevation_m": elev,
-            "min_margin_db": worst,
-            "verdict": link.verdict(worst),
-            "hop_a_to_repeater": h1,
-            "hop_repeater_to_b": h2,
-        })
+        sites.append(
+            {
+                "lat": lat,
+                "lon": lon,
+                "elevation_m": elev,
+                "min_margin_db": worst,
+                "verdict": link.verdict(worst),
+                "hop_a_to_repeater": h1,
+                "hop_repeater_to_b": h2,
+            }
+        )
     sites.sort(key=lambda s: -s["min_margin_db"])
     best = sites[:max_results]
     viable = [s for s in best if s["verdict"] != "unreachable"]
     if viable:
         s = viable[0]
-        summary = (f"Best repeater at ({s['lat']:.5f}, {s['lon']:.5f}), {s['elevation_m']:.0f} m: {s['verdict']}, "
-                   f"weakest hop margin {s['min_margin_db']:+.1f} dB (direct link: {direct['margin_db']:+.1f} dB).")
+        summary = (
+            f"Best repeater at ({s['lat']:.5f}, {s['lon']:.5f}), {s['elevation_m']:.0f} m: {s['verdict']}, "
+            f"weakest hop margin {s['min_margin_db']:+.1f} dB (direct link: {direct['margin_db']:+.1f} dB)."
+        )
     else:
-        summary = (f"No single repeater within {search_radius_km:g} km of the path closes the link; "
-                   "try a larger search radius, a taller mast or a multi-hop chain.")
+        summary = (
+            f"No single repeater within {search_radius_km:g} km of the path closes the link; "
+            "try a larger search radius, a taller mast or a multi-hop chain."
+        )
     return {
         "summary": summary,
-        "direct_link": {"margin_db": direct["margin_db"], "verdict": direct["verdict"],
-                        "line_of_sight": direct["line_of_sight"]},
+        "direct_link": {
+            "margin_db": direct["margin_db"],
+            "verdict": direct["verdict"],
+            "line_of_sight": direct["line_of_sight"],
+        },
         "candidates": best,
         "candidates_evaluated": len(sites),
         "radio": {k: v for k, v in r.items() if k != "warnings"},
-        "assumptions": {"search_radius_km": search_radius_km,
-                        "heights_m": {"a": height_a_m, "b": height_b_m, "repeater": repeater_height_m}},
+        "assumptions": {
+            "search_radius_km": search_radius_km,
+            "heights_m": {"a": height_a_m, "b": height_b_m, "repeater": repeater_height_m},
+        },
         "attribution": terrain.ATTRIBUTION,
     }

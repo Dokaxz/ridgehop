@@ -35,7 +35,7 @@ def geometry(elev_m, step_m: float, h_a_m: float, h_b_m: float, f_mhz: float) ->
     # One obstruction per contiguous stretch that intrudes into 60 % of the first Fresnel zone.
     intruding = ratio < FRESNEL_OK
     edges = np.flatnonzero(np.diff(np.concatenate(([0], intruding.astype(int), [0]))))
-    worst = [int(s + np.argmin(ratio[s:e])) for s, e in zip(edges[::2], edges[1::2])]
+    worst = [int(s + np.argmin(ratio[s:e])) for s, e in zip(edges[::2], edges[1::2], strict=True)]
     worst.sort(key=lambda i: ratio[i])
 
     blocked = bool(clearance.min() <= 0)
@@ -66,8 +66,12 @@ def evaluate(prof: dict, r: dict, height_a_m: float, height_b_m: float) -> dict:
     z, step, f = prof["elevation_m"], prof["step_m"], r["frequency_mhz"]
     loss = itm.path_loss(z, step, height_a_m, height_b_m, f)
     margin = margin_db(loss["loss_db"], r)
-    return {"loss": loss, "margin_db": margin, "verdict": verdict(margin),
-            **geometry(z, step, height_a_m, height_b_m, f)}
+    return {
+        "loss": loss,
+        "margin_db": margin,
+        "verdict": verdict(margin),
+        **geometry(z, step, height_a_m, height_b_m, f),
+    }
 
 
 def _check_height(h: float, name: str) -> None:
@@ -90,8 +94,13 @@ def link_check(
 ) -> dict:
     _check_height(height_a_m, "height_a_m")
     _check_height(height_b_m, "height_b_m")
-    r = radio.resolve(preset, freq_mhz=freq_mhz, tx_power_dbm=tx_power_dbm,
-                      antenna_gain_a_dbi=antenna_gain_a_dbi, antenna_gain_b_dbi=antenna_gain_b_dbi)
+    r = radio.resolve(
+        preset,
+        freq_mhz=freq_mhz,
+        tx_power_dbm=tx_power_dbm,
+        antenna_gain_a_dbi=antenna_gain_a_dbi,
+        antenna_gain_b_dbi=antenna_gain_b_dbi,
+    )
     prof = terrain.profile(a, b, samples)
     e = evaluate(prof, r, height_a_m, height_b_m)
     z = prof["elevation_m"]

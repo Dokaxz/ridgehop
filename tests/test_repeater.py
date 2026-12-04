@@ -26,7 +26,8 @@ def test_finds_viable_repeater_providencia_lo_barnechea():
     assert best["verdict"] == "reachable"
     assert best["hop_a_to_repeater"]["line_of_sight"] and best["hop_repeater_to_b"]["line_of_sight"]
     assert best["min_margin_db"] == pytest.approx(
-        min(best["hop_a_to_repeater"]["margin_db"], best["hop_repeater_to_b"]["margin_db"]))
+        min(best["hop_a_to_repeater"]["margin_db"], best["hop_repeater_to_b"]["margin_db"])
+    )
     margins = [c["min_margin_db"] for c in r["candidates"]]
     assert margins == sorted(margins, reverse=True)
     assert "Best repeater" in r["summary"]

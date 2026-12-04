@@ -21,10 +21,11 @@ def test_ntia_official_example():
     assert r["mode"] == "line of sight"
 
 
-@pytest.mark.parametrize("link", REFERENCE["links"], ids=lambda l: l["name"])
+@pytest.mark.parametrize("link", REFERENCE["links"], ids=lambda link: link["name"])
 def test_matches_site_planner_splat_and_ntia(link):
-    r = itm.path_loss(link["elevation_m"], link["step_m"], link["height_a_m"], link["height_b_m"],
-                      link["frequency_mhz"])
+    r = itm.path_loss(
+        link["elevation_m"], link["step_m"], link["height_a_m"], link["height_b_m"], link["frequency_mhz"]
+    )
     assert abs(r["loss_db"] - link["splat_loss_db"]) <= TOLERANCE_DB
     assert abs(r["loss_db"] - link["ntia_loss_db"]) <= TOLERANCE_DB
 
@@ -38,7 +39,7 @@ def test_flat_short_path_is_near_free_space():
 def test_hill_adds_loss():
     x = np.linspace(0, 1, 401)
     flat = itm.path_loss(np.full(401, 500.0), 25.0, 5, 5, 915)["loss_db"]
-    hill = itm.path_loss(500 + 300 * np.exp(-((x - 0.5) / 0.05) ** 2), 25.0, 5, 5, 915)["loss_db"]
+    hill = itm.path_loss(500 + 300 * np.exp(-(((x - 0.5) / 0.05) ** 2)), 25.0, 5, 5, 915)["loss_db"]
     assert hill > flat + 10
 
 

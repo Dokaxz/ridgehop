@@ -64,8 +64,10 @@ def _base(preset: str) -> dict:
             return {k: p[k] for k in ("frequency_mhz", "sf", "bw_khz", "tx_power_dbm")}
     except KeyError:
         pass
-    raise ValueError(f"unknown preset '{preset}'. Examples: meshtastic/US/LONG_FAST, meshtastic/EU_868/MEDIUM_FAST, "
-                     "lorawan/AU915/DR2, meshcore/firmware_default")
+    raise ValueError(
+        f"unknown preset '{preset}'. Examples: meshtastic/US/LONG_FAST, meshtastic/EU_868/MEDIUM_FAST, "
+        "lorawan/AU915/DR2, meshcore/firmware_default"
+    )
 
 
 def resolve(
@@ -99,7 +101,9 @@ def resolve(
     if not 20 <= r["frequency_mhz"] <= 20000:
         raise ValueError("freq_mhz must be between 20 and 20000 (ITM validity range)")
     if "max_power_dbm" in base and r["tx_power_dbm"] > base["max_power_dbm"]:
-        r["warnings"].append(f"tx_power_dbm {r['tx_power_dbm']} exceeds the region limit of {base['max_power_dbm']} dBm")
+        r["warnings"].append(
+            f"tx_power_dbm {r['tx_power_dbm']} exceeds the region limit of {base['max_power_dbm']} dBm"
+        )
     if "max_eirp_dbm" in base and r["tx_power_dbm"] + r["antenna_gain_a_dbi"] > base["max_eirp_dbm"]:
         r["warnings"].append(f"EIRP exceeds the region limit of {base['max_eirp_dbm']} dBm")
     if "band_mhz" in base and not base["band_mhz"][0] <= r["frequency_mhz"] <= base["band_mhz"][1]:

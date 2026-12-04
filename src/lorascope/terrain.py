@@ -60,7 +60,9 @@ def _fetch(name: str) -> Path | None:
     return path
 
 
-@functools.lru_cache(maxsize=8)  # ponytail: ~52 MB por tile en RAM; pasar a lectura por ventanas si se cargan muchos tiles
+@functools.lru_cache(
+    maxsize=8
+)  # ponytail: ~52 MB por tile en RAM; pasar a lectura por ventanas si se cargan muchos tiles
 def _load(name: str):
     path = _fetch(name)
     if path is None:
@@ -76,7 +78,7 @@ def elevation(lats, lons) -> np.ndarray:
     if np.any(np.abs(lats) > 90) or np.any(np.abs(lons) > 180):
         raise ValueError("coordinates out of range")
     out = np.zeros_like(lats)
-    keys = np.array([tile_name(a, o) for a, o in zip(lats, lons)])
+    keys = np.array([tile_name(a, o) for a, o in zip(lats, lons, strict=True)])
     for name in np.unique(keys):
         sel = keys == name
         tile = _load(str(name))
@@ -86,7 +88,7 @@ def elevation(lats, lons) -> np.ndarray:
         # Índices fraccionarios respecto de los centros de píxel (transform sin rotación).
         cols = (lons[sel] - transform.c) / transform.a
         rows = (lats[sel] - transform.f) / transform.e
-        # ponytail: en el borde del tile se recorta al último píxel (≤30 m); unir con el tile vecino si hace falta precisión ahí
+        # ponytail: clamps to the last pixel at a tile edge (<=30 m off); stitch the neighbour tile (issue #23)
         x = np.clip(cols - 0.5, 0, data.shape[1] - 1)
         y = np.clip(rows - 0.5, 0, data.shape[0] - 1)
         x0 = np.minimum(np.floor(x).astype(int), data.shape[1] - 2)

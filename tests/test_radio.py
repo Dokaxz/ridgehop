@@ -45,10 +45,15 @@ def test_band_centre_and_wide_lora():
 
 
 def test_overrides_win_over_preset():
-    r = radio.resolve("meshtastic/ANZ/LONG_FAST", freq_mhz=920.0, tx_power_dbm=17, antenna_gain_a_dbi=5,
-                      antenna_gain_b_dbi=0)
+    r = radio.resolve(
+        "meshtastic/ANZ/LONG_FAST", freq_mhz=920.0, tx_power_dbm=17, antenna_gain_a_dbi=5, antenna_gain_b_dbi=0
+    )
     assert (r["frequency_mhz"], r["tx_power_dbm"], r["antenna_gain_a_dbi"], r["antenna_gain_b_dbi"]) == (
-        920.0, 17, 5, 0)
+        920.0,
+        17,
+        5,
+        0,
+    )
     assert r["warnings"] == []
 
 

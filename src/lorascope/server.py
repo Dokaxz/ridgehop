@@ -29,9 +29,11 @@ class Point(BaseModel):
 
 Preset = Annotated[
     str | None,
-    Field(description="Radio preset, e.g. meshtastic/US/LONG_FAST, meshtastic/EU_868/MEDIUM_FAST, "
-                      "meshtastic/ANZ/LONG_FAST (Chile, Australia, NZ), lorawan/AU915/DR2, meshcore/firmware_default. "
-                      f"Default: {radio.DEFAULT_PRESET}."),
+    Field(
+        description="Radio preset, e.g. meshtastic/US/LONG_FAST, meshtastic/EU_868/MEDIUM_FAST, "
+        "meshtastic/ANZ/LONG_FAST (Chile, Australia, NZ), lorawan/AU915/DR2, meshcore/firmware_default. "
+        f"Default: {radio.DEFAULT_PRESET}."
+    ),
 ]
 Height = Annotated[float, Field(ge=0, le=3000, description="Antenna height above ground (m)")]
 
@@ -83,8 +85,15 @@ def link_check(
     first Fresnel zone clearance, obstructions and a verdict: reachable (margin >= 10 dB), marginal (0-10 dB)
     or unreachable. The preset gives defaults; explicit parameters override them."""
     return _tool_errors(
-        link.link_check, (a.lat, a.lon), (b.lat, b.lon), preset, freq_mhz=freq_mhz, tx_power_dbm=tx_power_dbm,
-        antenna_gain_a_dbi=antenna_gain_a_dbi, antenna_gain_b_dbi=antenna_gain_b_dbi, height_a_m=height_a_m,
+        link.link_check,
+        (a.lat, a.lon),
+        (b.lat, b.lon),
+        preset,
+        freq_mhz=freq_mhz,
+        tx_power_dbm=tx_power_dbm,
+        antenna_gain_a_dbi=antenna_gain_a_dbi,
+        antenna_gain_b_dbi=antenna_gain_b_dbi,
+        height_a_m=height_a_m,
         height_b_m=height_b_m,
     )
 
@@ -95,8 +104,12 @@ def suggest_repeater(
     b: Point,
     preset: Preset = None,
     search_radius_km: Annotated[
-        float | None, Field(ge=0.5, le=50, description="How far from the A-B path to search (km); default ~half the "
-                                                       "link length, 2-20 km")
+        float | None,
+        Field(
+            ge=0.5,
+            le=50,
+            description="How far from the A-B path to search (km); default ~half the link length, 2-20 km",
+        ),
     ] = None,
     height_a_m: Height = 2.0,
     height_b_m: Height = 2.0,
@@ -106,8 +119,15 @@ def suggest_repeater(
     """When A can't reach B: search high points around the path and return the best repeater sites, ranked by the
     weaker of the two hops (A->repeater, repeater->B), each with its margin and verdict."""
     return _tool_errors(
-        repeater.suggest_repeater, (a.lat, a.lon), (b.lat, b.lon), preset, search_radius_km=search_radius_km,
-        height_a_m=height_a_m, height_b_m=height_b_m, repeater_height_m=repeater_height_m, max_results=max_results,
+        repeater.suggest_repeater,
+        (a.lat, a.lon),
+        (b.lat, b.lon),
+        preset,
+        search_radius_km=search_radius_km,
+        height_a_m=height_a_m,
+        height_b_m=height_b_m,
+        repeater_height_m=repeater_height_m,
+        max_results=max_results,
     )
 
 
@@ -119,18 +139,30 @@ def coverage(
     height_m: Height = 2.0,
     rx_height_m: Height = 2.0,
     radials: Annotated[int, Field(ge=8, le=720, description="Number of radial profiles (120 = every 3 degrees)")] = 120,
-    png: Annotated[bool, Field(description="Also render a transparent PNG overlay and return its path and bounds")] = False,
+    png: Annotated[
+        bool, Field(description="Also render a transparent PNG overlay and return its path and bounds")
+    ] = False,
     include_geojson: Annotated[
-        bool, Field(description="Return the GeoJSON inline too (it is always written to geojson_path; inline output "
-                                "can be tens of KB)")
+        bool,
+        Field(
+            description="Return the GeoJSON inline too (it is always written to geojson_path; inline output "
+            "can be tens of KB)"
+        ),
     ] = False,
 ) -> dict[str, Any]:
     """Area a node at `point` covers: radial ITM sweep over real terrain. Returns area stats per margin band
     (reachable >= 10 dB, marginal 0-10 dB), farthest reachable distance, a GeoJSON file with one MultiPolygon per
     band and an optional PNG overlay."""
     return _tool_errors(
-        cov.coverage, (point.lat, point.lon), radius_km, preset, height_m=height_m, rx_height_m=rx_height_m,
-        radials=radials, png=png, include_geojson=include_geojson,
+        cov.coverage,
+        (point.lat, point.lon),
+        radius_km,
+        preset,
+        height_m=height_m,
+        rx_height_m=rx_height_m,
+        radials=radials,
+        png=png,
+        include_geojson=include_geojson,
     )
 
 

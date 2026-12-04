@@ -38,13 +38,20 @@ def test_blocked_providencia_lo_barnechea():
 def test_budget_arithmetic_and_overrides():
     base = link.link_check(SAN_CRISTOBAL, MANQUEHUE, ANZ, height_a_m=10)
     r = radio.resolve(ANZ)
-    expected = (r["tx_power_dbm"] + r["antenna_gain_a_dbi"] + r["antenna_gain_b_dbi"] - r["cable_loss_db"]
-                - base["itm_loss_db"])
+    expected = (
+        r["tx_power_dbm"] + r["antenna_gain_a_dbi"] + r["antenna_gain_b_dbi"] - r["cable_loss_db"] - base["itm_loss_db"]
+    )
     assert base["received_power_dbm"] == pytest.approx(expected)
     assert base["margin_db"] == pytest.approx(expected - r["sensitivity_dbm"])
 
-    louder = link.link_check(SAN_CRISTOBAL, MANQUEHUE, ANZ, height_a_m=10, tx_power_dbm=r["tx_power_dbm"] + 3,
-                             antenna_gain_a_dbi=r["antenna_gain_a_dbi"] + 4)
+    louder = link.link_check(
+        SAN_CRISTOBAL,
+        MANQUEHUE,
+        ANZ,
+        height_a_m=10,
+        tx_power_dbm=r["tx_power_dbm"] + 3,
+        antenna_gain_a_dbi=r["antenna_gain_a_dbi"] + 4,
+    )
     assert louder["margin_db"] == pytest.approx(base["margin_db"] + 7)
     assert louder["radio"]["tx_power_dbm"] == r["tx_power_dbm"] + 3
 
@@ -82,8 +89,9 @@ def test_geometry_lists_each_obstruction_once():
     assert [o["distance_km"] for o in g["obstructions"]] == pytest.approx([3.0, 1.0])  # worst first
 
 
-@pytest.mark.parametrize("margin,expected", [(25, "reachable"), (10, "reachable"), (5, "marginal"), (0, "marginal"),
-                                             (-0.1, "unreachable")])
+@pytest.mark.parametrize(
+    "margin,expected", [(25, "reachable"), (10, "reachable"), (5, "marginal"), (0, "marginal"), (-0.1, "unreachable")]
+)
 def test_verdict_thresholds(margin, expected):
     assert link.verdict(margin) == expected
 

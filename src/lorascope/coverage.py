@@ -54,10 +54,10 @@ def _ring(center, b0, b1, d0, d1):
     bs = np.linspace(b0, b1, 3)
     la_o, lo_o = destination(center[0], center[1], bs, np.full(3, d1))
     if d0 <= 0:
-        pts = [(center[1], center[0])] + list(zip(lo_o, la_o))
+        pts = [(center[1], center[0])] + list(zip(lo_o, la_o, strict=True))
     else:
         la_i, lo_i = destination(center[0], center[1], bs[::-1], np.full(3, d0))
-        pts = list(zip(lo_o, la_o)) + list(zip(lo_i, la_i))
+        pts = list(zip(lo_o, la_o, strict=True)) + list(zip(lo_i, la_i, strict=True))
     pts = [[round(float(x), 6), round(float(y), 6)] for x, y in pts]
     return pts + [pts[0]]
 
@@ -71,19 +71,25 @@ def polygons(center, margin, bearings, dists, step) -> tuple[dict, dict]:
         polys, area = [], 0.0
         for i, row in enumerate(inside):
             edges = np.flatnonzero(np.diff(np.concatenate(([0], row.astype(int), [0]))))
-            for s, e in zip(edges[::2], edges[1::2]):
+            for s, e in zip(edges[::2], edges[1::2], strict=True):
                 d0 = 0.0 if s == 0 else dists[s] - step / 2
                 d1 = dists[e - 1] + step / 2
                 polys.append([_ring(center, bearings[i] - half, bearings[i] + half, d0, d1)])
                 area += math.radians(2 * half) / 2 * (d1**2 - d0**2)
         max_d = float(dists[np.any(inside, axis=0)].max()) / 1000 if inside.any() else 0.0
         stats[name] = {"area_km2": area / 1e6, "max_distance_km": max_d}
-        features.append({
-            "type": "Feature",
-            "properties": {"band": name, "min_margin_db": lo, "max_margin_db": None if math.isinf(hi) else hi,
-                           **stats[name]},
-            "geometry": {"type": "MultiPolygon", "coordinates": polys},
-        })
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {
+                    "band": name,
+                    "min_margin_db": lo,
+                    "max_margin_db": None if math.isinf(hi) else hi,
+                    **stats[name],
+                },
+                "geometry": {"type": "MultiPolygon", "coordinates": polys},
+            }
+        )
     return {"type": "FeatureCollection", "features": features}, stats
 
 
@@ -143,16 +149,22 @@ def coverage(
     geojson, stats = polygons(point, margin, bearings, dists, step)
     disk = math.pi * radius_km**2
     out = {
-        "summary": (f"Within {radius_km:g} km: reachable over {stats['reachable']['area_km2']:.1f} km² "
-                    f"({stats['reachable']['area_km2'] / disk:.0%} of the disk), marginal over "
-                    f"{stats['marginal']['area_km2']:.1f} km²; farthest reachable point "
-                    f"{stats['reachable']['max_distance_km']:.1f} km."),
+        "summary": (
+            f"Within {radius_km:g} km: reachable over {stats['reachable']['area_km2']:.1f} km² "
+            f"({stats['reachable']['area_km2'] / disk:.0%} of the disk), marginal over "
+            f"{stats['marginal']['area_km2']:.1f} km²; farthest reachable point "
+            f"{stats['reachable']['max_distance_km']:.1f} km."
+        ),
         "stats": stats,
         "radio": {k: v for k, v in r.items() if k != "warnings"},
         "warnings": r["warnings"],
-        "assumptions": {"radials": radials, "step_m": step, "heights_m": {"site": height_m, "receiver": rx_height_m},
-                        "itm": itm.DEFAULTS,
-                        "bands_db": {name: [lo, None if math.isinf(hi) else hi] for name, lo, hi, _ in BANDS}},
+        "assumptions": {
+            "radials": radials,
+            "step_m": step,
+            "heights_m": {"site": height_m, "receiver": rx_height_m},
+            "itm": itm.DEFAULTS,
+            "bands_db": {name: [lo, None if math.isinf(hi) else hi] for name, lo, hi, _ in BANDS},
+        },
         "attribution": terrain.ATTRIBUTION,
     }
     folder = terrain.cache_dir() / "coverage"
