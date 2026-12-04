@@ -1,7 +1,7 @@
 # Releasing
 
 Releases go to PyPI through **Trusted Publishing** (OIDC), so the repo holds no PyPI token. Pushing a `v*` tag runs
-[`.github/workflows/release.yml`](.github/workflows/release.yml): build → publish to PyPI → publish to the MCP registry → GitHub release.
+[`.github/workflows/release.yml`](.github/workflows/release.yml): build → PyPI → MCP registry → GitHub release.
 
 ## One-time setup (maintainer, on pypi.org)
 
@@ -38,7 +38,7 @@ The workflow refuses to publish if the tag doesn't match the version in `pyproje
 Then check:
 
 ```bash
-uvx lorascope@latest --help 2>/dev/null; uv run python scripts/smoke_stdio.py --from lorascope
+uv run python scripts/smoke_stdio.py --from lorascope   # runs the published package with uvx
 ```
 
 ## MCP registry

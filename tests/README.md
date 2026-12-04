@@ -3,7 +3,7 @@
 ```bash
 uv run pytest                      # todo (la primera vez descarga 2 tiles GLO-30, ~80 MB, a ~/.cache/lorascope)
 uv run pytest -m "not network"     # solo lo que no necesita red
-uv run python scripts/smoke_stdio.py   # levanta `uvx --from . lorascope` y llama las 2 tools por stdio
+uv run python scripts/smoke_stdio.py   # levanta `uvx --from . lorascope` y llama las 4 tools por stdio
 ```
 
 ## Comparación contra el Site Planner de Meshtastic (SPLAT!) y NTIA
