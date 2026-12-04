@@ -55,3 +55,88 @@ def test_best_site_matches_link_check():
 def test_rejects_bad_radius():
     with pytest.raises(ValueError):
         repeater.suggest_repeater(PROVIDENCIA, LO_BARNECHEA, ANZ, search_radius_km=0.1)
+
+
+# --- relay chains (#18) ---
+
+NAN = float("nan")
+
+
+def test_widest_path_prefers_strongest_weakest_hop():
+    w = np.array(
+        [
+            [NAN, NAN, 30, 5],
+            [NAN, NAN, 12, 40],
+            [30, 12, NAN, NAN],
+            [5, 40, NAN, NAN],
+        ]
+    )
+    one, two, three = repeater._widest_path(w, 0, 1, 3)
+    assert one is None  # no direct edge
+    assert two == (12, [0, 2, 1])  # min(30, 12) beats min(5, 40)
+    assert three is None  # 2 and 3 aren't connected, and paths never revisit a node
+
+
+def test_widest_path_never_revisits_nodes():
+    w = np.array([[NAN, NAN, 50], [NAN, NAN, 50], [50, 50, NAN]])
+    results = repeater._widest_path(w, 0, 1, 4)
+    assert results[1] == (50, [0, 2, 1])
+    assert results[2] is None and results[3] is None
+
+
+def test_pick_chain_uses_fewest_repeaters_that_close_the_link():
+    options = [None, (3.0, [0, 2, 1]), (11.0, [0, 2, 3, 1]), (25.0, [0, 2, 3, 4, 1])]
+    assert repeater._pick_chain(options) == (11.0, [0, 2, 3, 1])
+    assert repeater._pick_chain([None, (-4.0, [0, 2, 1]), (2.0, [0, 3, 2, 1])]) == (2.0, [0, 3, 2, 1])
+    assert repeater._pick_chain([(-9.0, [0, 2, 1]), (-3.0, [0, 3, 2, 1])]) == (-3.0, [0, 3, 2, 1])
+    assert repeater._pick_chain([None, None]) is None
+
+
+def test_chain_on_synthetic_terrain(monkeypatch):
+    """Flat ground and a radio whose margin falls 2 dB/km: 10 km hops are reachable, 20 km ones are not."""
+    a, b = (0.0, 0.0), (0.0, 0.3594)  # ~40 km due east
+    sites = [(0.0, b[1] * f, 100.0) for f in (0.25, 0.5, 0.75)]
+    monkeypatch.setattr(repeater, "_high_points", lambda *args, **kw: sites)
+    monkeypatch.setattr(terrain, "elevation", lambda lats, lons: np.zeros(np.shape(lats)))
+    monkeypatch.setattr(
+        link,
+        "evaluate",
+        lambda prof, r, ha, hb: {
+            "margin_db": 30 - 2 * prof["distance_m"] / 1000,
+            "verdict": link.verdict(30 - 2 * prof["distance_m"] / 1000),
+            "line_of_sight": True,
+        },
+    )
+    c = repeater._chain(a, b, {}, 5000, 2, 2, 5, max_repeaters=3)
+    assert [round(s["lon"], 4) for s in c["repeaters"]] == [round(s[1], 4) for s in sites]
+    assert len(c["hops"]) == 4 and c["verdict"] == "reachable"
+    assert c["min_margin_db"] == pytest.approx(min(h["margin_db"] for h in c["hops"]))
+
+    c2 = repeater._chain(a, b, {}, 5000, 2, 2, 5, max_repeaters=2)
+    assert len(c2["repeaters"]) <= 2 and c2["verdict"] == "unreachable"  # best effort, flagged honestly
+
+
+def test_rejects_bad_max_repeaters():
+    with pytest.raises(ValueError):
+        repeater.suggest_repeater(PROVIDENCIA, LO_BARNECHEA, ANZ, max_repeaters=5)
+
+
+@pytest.mark.network
+def test_chain_is_never_worse_than_the_best_single_site():
+    r = repeater.suggest_repeater(PROVIDENCIA, LO_BARNECHEA, ANZ, max_repeaters=2, max_results=1)
+    c = r["chain"]
+    assert c is not None and 1 <= len(c["repeaters"]) <= 2
+    assert c["min_margin_db"] == pytest.approx(min(h["margin_db"] for h in c["hops"]))
+    assert c["verdict"] != "unreachable"
+    assert len(c["repeaters"]) == 1  # one repeater already closes this link, so the chain shouldn't add more
+
+
+@pytest.mark.network
+def test_long_link_chain_hops_match_link_check():
+    santiago, valparaiso = (-33.4372, -70.6506), (-33.0472, -71.6127)  # ~100 km across the coastal range
+    r = repeater.suggest_repeater(santiago, valparaiso, ANZ, max_repeaters=3, search_radius_km=15)
+    c = r["chain"]
+    assert c is not None and len(c["hops"]) == len(c["repeaters"]) + 1 <= 4
+    first = c["repeaters"][0]
+    hop = link.link_check(santiago, (first["lat"], first["lon"]), ANZ, height_a_m=2, height_b_m=5)
+    assert hop["margin_db"] == pytest.approx(c["hops"][0]["margin_db"], abs=0.01)

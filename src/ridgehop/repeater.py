@@ -1,4 +1,8 @@
-"""Repeater site search: high points around the A→B path, ranked by the weaker of the two hops."""
+"""Repeater site search: high points around the A→B path, ranked by the weaker hop.
+
+With max_repeaters > 1 it also plans a relay chain: a widest-path search (maximise the weakest hop) over a graph of
+candidate high points, using the fewest repeaters that close the link.
+"""
 
 import math
 
@@ -8,6 +12,10 @@ from ridgehop import link, radio, terrain
 
 GRID_POINTS = 70  # per side of the search box
 MAX_CANDIDATES = 60
+MAX_CHAIN_CANDIDATES = 80
+MAX_REPEATERS = 4
+# Coarser profiles while searching the chain graph; the final chain is re-checked at full resolution.
+CHAIN_STEP_M = 90.0
 MIN_HOP_M = 200.0
 
 
@@ -28,7 +36,7 @@ def _distance_to_segment(px, py, bx, by):
     return np.hypot(px - t * bx, py - t * by)
 
 
-def _high_points(a, b, radius_m: float) -> list[tuple[float, float, float]]:
+def _high_points(a, b, radius_m: float, max_candidates: int = MAX_CANDIDATES) -> list[tuple[float, float, float]]:
     """Well-separated high points within radius_m of the A→B segment, each nudged to its local summit."""
     lat0, lon0 = a
     bx, by = _to_xy(b[0], b[1], lat0, lon0)
@@ -48,7 +56,7 @@ def _high_points(a, b, radius_m: float) -> list[tuple[float, float, float]]:
             continue
         if all(np.hypot(gx[i] - gx[j], gy[i] - gy[j]) >= min_sep for j in picked):
             picked.append(int(i))
-            if len(picked) == MAX_CANDIDATES:
+            if len(picked) == max_candidates:
                 break
 
     # Refine each pick to the highest DEM point within one grid cell.
@@ -73,6 +81,74 @@ def _hop(p, q, r, h_p, h_q) -> dict:
     }
 
 
+def _widest_path(weights: np.ndarray, src: int, dst: int, max_edges: int) -> list[tuple[float, list[int]] | None]:
+    """Best bottleneck path src→dst for each number of edges 1..max_edges.
+
+    weights[i, j] is the margin of the hop i→j (NaN = no usable hop). Returns, per edge count, (weakest margin, nodes)
+    or None when dst can't be reached with exactly that many edges. Paths never revisit a node.
+    """
+    n = len(weights)
+    frontier: dict[int, tuple[float, list[int]]] = {src: (math.inf, [src])}
+    results: list[tuple[float, list[int]] | None] = []
+    for _ in range(max_edges):
+        nxt: dict[int, tuple[float, list[int]]] = {}
+        for u, (bottleneck, path) in frontier.items():
+            for v in range(n):
+                w = weights[u, v]
+                if v in path or np.isnan(w):
+                    continue
+                m = min(bottleneck, float(w))
+                if v not in nxt or m > nxt[v][0]:
+                    nxt[v] = (m, [*path, v])
+        results.append(nxt.get(dst))
+        frontier = {k: v for k, v in nxt.items() if k != dst}
+    return results
+
+
+def _pick_chain(options: list[tuple[float, list[int]] | None]) -> tuple[float, list[int]] | None:
+    """Fewest hops that is reachable; else fewest hops that is at least marginal; else the strongest weakest hop."""
+    found = [o for o in options if o is not None]
+    if not found:
+        return None
+    for ok in (lambda m: m >= link.MARGIN_OK_DB, lambda m: m >= 0):
+        for o in found:  # options are ordered by number of hops
+            if ok(o[0]):
+                return o
+    return max(found, key=lambda o: o[0])
+
+
+def _chain(a, b, r, radius_m, h_a, h_b, h_rep, max_repeaters) -> dict | None:
+    sites = _high_points(a, b, radius_m, MAX_CHAIN_CANDIDATES)
+    nodes = [(a[0], a[1]), (b[0], b[1])] + [(lat, lon) for lat, lon, _ in sites]
+    heights = [h_a, h_b] + [h_rep] * len(sites)
+    n = len(nodes)
+    w = np.full((n, n), np.nan)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if (i, j) == (0, 1):
+                continue  # the direct link is reported separately; a chain needs at least one repeater
+            dist = terrain.great_circle(nodes[i], nodes[j], 2)[2]
+            if dist < MIN_HOP_M:
+                continue
+            samples = int(min(max(dist / CHAIN_STEP_M, 10), 2000)) + 1
+            prof = terrain.profile(nodes[i], nodes[j], samples)
+            # ITM is reciprocal for our purposes, so one evaluation serves both directions.
+            w[i, j] = w[j, i] = link.evaluate(prof, r, heights[i], heights[j])["margin_db"]
+    best = _pick_chain(_widest_path(w, 0, 1, max_repeaters + 1))
+    if best is None:
+        return None
+    path = best[1]
+    hops = [_hop(nodes[p], nodes[q], r, heights[p], heights[q]) for p, q in zip(path[:-1], path[1:], strict=True)]
+    worst = min(h["margin_db"] for h in hops)
+    return {
+        "repeaters": [{"lat": nodes[k][0], "lon": nodes[k][1], "elevation_m": sites[k - 2][2]} for k in path[1:-1]],
+        "hops": hops,
+        "min_margin_db": worst,
+        "verdict": link.verdict(worst),
+        "candidates_evaluated": len(sites),
+    }
+
+
 def suggest_repeater(
     a,
     b,
@@ -83,6 +159,7 @@ def suggest_repeater(
     height_b_m: float = 2.0,
     repeater_height_m: float = 5.0,
     max_results: int = 5,
+    max_repeaters: int = 1,
 ) -> dict:
     for h, name in ((height_a_m, "height_a_m"), (height_b_m, "height_b_m"), (repeater_height_m, "repeater_height_m")):
         link._check_height(h, name)
@@ -94,6 +171,8 @@ def suggest_repeater(
         raise ValueError("search_radius_km must be between 0.5 and 50")
     if not 1 <= max_results <= 20:
         raise ValueError("max_results must be between 1 and 20")
+    if not 1 <= max_repeaters <= MAX_REPEATERS:
+        raise ValueError(f"max_repeaters must be between 1 and {MAX_REPEATERS}")
 
     direct = link.evaluate(terrain.profile(a, b), r, height_a_m, height_b_m)
     sites = []
@@ -124,9 +203,18 @@ def suggest_repeater(
     else:
         summary = (
             f"No single repeater within {search_radius_km:g} km of the path closes the link; "
-            "try a larger search radius, a taller mast or a multi-hop chain."
+            "try a larger search radius, a taller mast or max_repeaters > 1 for a relay chain."
         )
-    return {
+    chain = None
+    if max_repeaters > 1:
+        chain = _chain(a, b, r, search_radius_km * 1000, height_a_m, height_b_m, repeater_height_m, max_repeaters)
+        if chain is not None and (not viable or chain["min_margin_db"] > viable[0]["min_margin_db"]):
+            k = len(chain["repeaters"])
+            summary += (
+                f" Relay chain with {k} repeater{'s' if k > 1 else ''}: {chain['verdict']}, "
+                f"weakest hop margin {chain['min_margin_db']:+.1f} dB."
+            )
+    out = {
         "summary": summary,
         "direct_link": {
             "margin_db": direct["margin_db"],
@@ -139,6 +227,10 @@ def suggest_repeater(
         "assumptions": {
             "search_radius_km": search_radius_km,
             "heights_m": {"a": height_a_m, "b": height_b_m, "repeater": repeater_height_m},
+            "max_repeaters": max_repeaters,
         },
         "attribution": terrain.ATTRIBUTION,
     }
+    if max_repeaters > 1:
+        out["chain"] = chain
+    return out
